@@ -221,6 +221,7 @@ export function MatchRow({
         id={goalsId(side)}
         expanded={isExpanded}
         recent={until === null ? null : { until, now: clock }}
+        live={row.status === "live"}
       />
     );
   };
