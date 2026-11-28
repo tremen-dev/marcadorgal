@@ -26,6 +26,9 @@ type Props = {
   // instant its mark ends and the clock to read it with (the render's, then
   // the browser's); the pill pulses once per second left.
   recent?: { until: Instant; now: number } | null;
+  // SPEC-095 CA-3: the match is live, so a line without author may still get
+  // one; only then its bar pulses. DirectosView does not pass it.
+  live?: boolean;
 };
 
 const cx = (...names: (string | false | undefined)[]): string =>
@@ -45,6 +48,7 @@ export function TeamGoals({
   id,
   expanded,
   recent = null,
+  live = false,
 }: Props) {
   if (lines.length === 0) return null;
   const folded = expanded !== undefined;
@@ -71,6 +75,17 @@ export function TeamGoals({
             const kind = goal === null ? null : kindKey(goal);
             const isLast = idx === lines.length - 1;
             const scorer = isLast ? marked : null;
+            // SPEC-095 CA-3, CA-5: the pill's very count, so both stop together.
+            const pulse =
+              scorer === null
+                ? undefined
+                : {
+                    animationIterationCount: pulseIterations(
+                      scorer.until,
+                      scorer.now,
+                    ),
+                  };
+            const pulsing = live && pulse !== undefined;
             return (
               <div
                 // biome-ignore lint/suspicious/noArrayIndexKey: goals have no id
@@ -87,9 +102,24 @@ export function TeamGoals({
                   {goal?.minute !== undefined && <>{goal.minute}&apos;</>}
                 </span>
                 <span className={styles.player} data-testid="goal-player">
-                  {goal === null
-                    ? t(locale, "xornada.goalUnknown")
-                    : goal.player}
+                  {goal === null ? (
+                    // SPEC-095 CA-1, CA-2: a neutral bar in the place of the
+                    // name, its words only for screen readers.
+                    <>
+                      <span
+                        className={styles.unknownBar}
+                        style={pulsing ? pulse : undefined}
+                        data-testid="goal-unknown-bar"
+                        data-pulse={pulsing ? "true" : "false"}
+                        aria-hidden="true"
+                      />
+                      <span className={styles.srOnly}>
+                        {t(locale, "xornada.goalUnknownScorer")}
+                      </span>
+                    </>
+                  ) : (
+                    goal.player
+                  )}
                 </span>
                 {kind !== null && (
                   <span className={styles.kind} data-testid="goal-kind">
@@ -99,12 +129,7 @@ export function TeamGoals({
                 {scorer !== null && (
                   <span
                     className={styles.badge}
-                    style={{
-                      animationIterationCount: pulseIterations(
-                        scorer.until,
-                        scorer.now,
-                      ),
-                    }}
+                    style={pulse}
                     data-testid="recent-scorer-badge"
                   >
                     {t(locale, "xornada.recentGoalLabel")}

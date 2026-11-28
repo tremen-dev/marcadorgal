@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import { es } from "@/i18n/es";
 import { gl } from "@/i18n/gl";
 import type { Instant, MatchId, PublicGoal, Score } from "@/model";
+import { pulseIterations } from "@/xornada/recent-goal";
 import type { XornadaRow } from "@/xornada/view";
+import { TeamGoals } from "../goals/TeamGoals.tsx";
 import { MatchRow, type RecentGoalView } from "./MatchRow.tsx";
 
 const MATCH_ID = "liga-f-2026-27-j9-depor-abanca-barcelona" as MatchId;
@@ -131,7 +133,7 @@ describe("SPEC-068 CA-1 every list hangs from its team", () => {
     expect(homeLines).toHaveLength(1);
     expect(attr(homeLines[0], "data-unknown")).toBe("true");
     expect(text(elements(homeLines[0], "goal-player")[0])).toBe(
-      gl.xornada.goalUnknown,
+      gl.xornada.goalUnknownScorer,
     );
 
     const nil = render(
@@ -469,8 +471,10 @@ describe("SPEC-094 CA-2 the block paints only the squared list", () => {
   });
 });
 
-describe("SPEC-094 CA-3 the line without author", () => {
-  it("is a goal-line with data-unknown, an empty minute, «gol» in gl and es and no kind", () => {
+// SPEC-095 CA-1, CA-2 (replaces SPEC-094 CA-3's «gol»): a bar in the place
+// of the name, and the words for screen readers.
+describe("SPEC-094 CA-3 / SPEC-095 CA-1, CA-2 the line without author", () => {
+  it("is a goal-line with data-unknown, an empty minute, the bar, its words in gl and es and no kind", () => {
     const row = mockRow({ score: { home: 1, away: 0 } as Score, goals: [] });
     for (const locale of ["gl", "es"] as const) {
       const dict = locale === "gl" ? gl : es;
@@ -480,13 +484,20 @@ describe("SPEC-094 CA-3 the line without author", () => {
       const minute = elements(lines[0], "goal-minute");
       expect(minute).toHaveLength(1);
       expect(text(minute[0])).toBe("");
-      expect(text(elements(lines[0], "goal-player")[0])).toBe(
-        dict.xornada.goalUnknown,
-      );
+      const player = elements(lines[0], "goal-player")[0];
+      expect(text(player)).toBe(dict.xornada.goalUnknownScorer);
+      const bar = elements(player, "goal-unknown-bar");
+      expect(bar).toHaveLength(1);
+      expect(attr(bar[0], "aria-hidden")).toBe("true");
+      expect(text(bar[0])).toBe("");
+      // The words live in a visually hidden span, never the bar.
+      expect(player).toMatch(/<span class="[^"]*_srOnly_[^"]*">/);
       expect(elements(lines[0], "goal-kind")).toHaveLength(0);
     }
-    expect(gl.xornada.goalUnknown).toBe("gol");
-    expect(es.xornada.goalUnknown).toBe("gol");
+    expect(gl.xornada.goalUnknownScorer).toBe("goleador sen confirmar");
+    expect(es.xornada.goalUnknownScorer).toBe("goleador por confirmar");
+    expect("goalUnknown" in gl.xornada).toBe(false);
+    expect("goalUnknown" in es.xornada).toBe(false);
   });
 
   it("a known scorer's line carries no data-unknown", () => {
@@ -527,5 +538,137 @@ describe("SPEC-094 CA-4 a goal without minute", () => {
     expect(text(elements(lines[0], "goal-minute")[0])).toBe("50'");
     expect(text(elements(lines[1], "goal-minute")[0])).toBe("");
     expect(attr(lines[1], "data-unknown")).toBeNull();
+  });
+});
+
+// SPEC-095: the line without author, a neutral bar that pulses only while
+// its author may still be arriving.
+describe("SPEC-095 CA-1, CA-4 the bar in the CSS", () => {
+  const css = readFileSync(
+    "src/components/goals/TeamGoals.module.css",
+    "utf8",
+  ).replace(/\r\n/g, "\n");
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf("}", at));
+  };
+
+  it("draws a fixed 48 x 6 pill in --fg-dim, without hex nor the font shorthand", () => {
+    const bar = rule(".unknownBar");
+    for (const decl of [
+      "display: inline-block;",
+      "width: 48px;",
+      "height: 6px;",
+      "border-radius: var(--radius-pill);",
+      "background: var(--fg-dim);",
+      "vertical-align: middle;",
+    ])
+      expect(bar).toContain(decl);
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/(^|[\s;{])font:/m);
+  });
+
+  it("pulses only with data-pulse, by opacity, and never with reduced motion", () => {
+    const pulse = rule('.unknownBar[data-pulse="true"]');
+    expect(pulse).toContain("animation-name: unknown-scorer-pulse;");
+    expect(pulse).toContain("animation-duration: 1s;");
+    expect(pulse).toContain("animation-timing-function: ease-in-out;");
+    const at = css.indexOf("@keyframes unknown-scorer-pulse");
+    expect(at).toBeGreaterThan(-1);
+    const frames = css.slice(at, css.indexOf("\n}\n", at));
+    expect(frames).toMatch(/0%,\s*100% \{\s*opacity: 1;\s*\}/);
+    expect(frames).toMatch(/50% \{\s*opacity: 0\.45;\s*\}/);
+    expect(frames).not.toMatch(/transform|background-position/);
+    const reduced = css.slice(
+      css.indexOf("@media (prefers-reduced-motion: reduce)"),
+    );
+    expect(reduced).toMatch(
+      /\.unknownBar\[data-pulse="true"\] \{\s*animation-name: none;/,
+    );
+  });
+});
+
+describe("SPEC-095 CA-3, CA-5 which bar pulses", () => {
+  const now = Date.parse("2026-11-08T18:30:00.000Z");
+  const ago = (min: number) =>
+    new Date(now - min * 60_000).toISOString() as Instant;
+  const recentGoal: RecentGoalView = { now, minutes: 5, mark: "label" };
+  // Home 3–0 with one known scorer: two bars, the last one marked.
+  const row = (overrides?: Partial<XornadaRow>) =>
+    mockRow({
+      score: { home: 3, away: 0 } as Score,
+      homeScoredAt: ago(1),
+      goals: [{ team: "home", player: "Known", minute: 30 }],
+      ...overrides,
+    });
+  const bars = (html: string) => elements(html, "goal-unknown-bar");
+
+  it("live, recent and the last line: data-pulse and the pill's iteration count", () => {
+    const html = render(row(), "gl", recentGoal);
+    const [first, last] = bars(html);
+    expect(attr(last, "data-pulse")).toBe("true");
+    const iterations = pulseIterations(ago(-4), now);
+    expect(attr(last, "style")).toBe(`animation-iteration-count:${iterations}`);
+    // The other bars of the side stay fixed.
+    expect(attr(first, "data-pulse")).toBe("false");
+    expect(attr(first, "style")).toBeNull();
+  });
+
+  it("CA-5: the pill after the bar, with the very same inline style", () => {
+    const html = render(row(), "gl", recentGoal);
+    const lines = elements(elements(html, "team-goals")[0], "goal-line");
+    const last = lines[lines.length - 1];
+    const bar = elements(last, "goal-unknown-bar")[0];
+    const badge = elements(last, "recent-scorer-badge")[0];
+    expect(last.indexOf(bar)).toBeLessThan(last.indexOf(badge));
+    expect(attr(bar, "style")).not.toBeNull();
+    expect(attr(bar, "style")).toBe(attr(badge, "style"));
+  });
+
+  it("a finished row inside the window: no pulse", () => {
+    const html = render(row({ status: "finished" }), "gl", recentGoal);
+    expect(elements(html, "recent-scorer-badge")).toHaveLength(1);
+    expect(bars(html)).toHaveLength(2);
+    for (const bar of bars(html)) {
+      expect(attr(bar, "data-pulse")).toBe("false");
+      expect(attr(bar, "style")).toBeNull();
+    }
+  });
+
+  it("a live row whose window is over: no pulse", () => {
+    const html = render(row({ homeScoredAt: ago(6) }), "gl", recentGoal);
+    expect(bars(html)).toHaveLength(2);
+    for (const bar of bars(html)) {
+      expect(attr(bar, "data-pulse")).toBe("false");
+      expect(attr(bar, "style")).toBeNull();
+    }
+  });
+
+  it("an expired mark handed to a live TeamGoals: no pulse", () => {
+    const html = renderToStaticMarkup(
+      createElement(TeamGoals, {
+        team: "home",
+        lines: [{ kind: "unknown" }],
+        locale: "gl",
+        live: true,
+        recent: { until: ago(1), now },
+      }),
+    );
+    expect(attr(bars(html)[0], "data-pulse")).toBe("false");
+    expect(attr(bars(html)[0], "style")).toBeNull();
+  });
+
+  it("/directos (no live prop), even with a recent mark: no pulse", () => {
+    const html = renderToStaticMarkup(
+      createElement(TeamGoals, {
+        team: "home",
+        lines: [{ kind: "unknown" }],
+        locale: "gl",
+        recent: { until: ago(-4), now },
+      }),
+    );
+    expect(attr(bars(html)[0], "data-pulse")).toBe("false");
+    expect(attr(bars(html)[0], "style")).toBeNull();
   });
 });

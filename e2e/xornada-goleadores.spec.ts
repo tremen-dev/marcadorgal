@@ -22,6 +22,12 @@ const NO_SCORERS = "primera-division-2026-27-j8-sevilla-fc-getafe-cf";
 // SPEC-094 CA-6: rows without goals in the score, which gain nothing.
 const NIL = "segunda-division-2026-27-j9-celta-fortuna-ce-sabadell"; // 0–0 live
 const UNPLAYED = "primera-division-2026-27-j8-athletic-club-real-sociedad";
+// SPEC-095 CA-1: Compostela 2–0 Ourense CF, live, one home scorer of two
+// goals (a one-line name and a line without author in the same block).
+const FEWER = "segunda-rfef-g1-2026-27-j5-sd-compostela-ourense-cf";
+// SPEC-095 CA-6: CD Barco 0–2 Montañeros, live, no scorer, away scored 1 min
+// ago (RECENT_GOALS): its last bar pulses.
+const BARCO = "tercera-rfef-g1-2026-27-j5-cd-barco-atletico-coruna-montaneros";
 
 const rgb = (value: string): string => {
   const [r, g, b] = [1, 3, 5].map((i) =>
@@ -256,6 +262,75 @@ for (const route of routes) {
         await expect(plain).not.toHaveAttribute("aria-expanded", /.+/);
       });
 
+      // SPEC-095 CA-1: the bar takes the room of a one-line name, the minute
+      // column stays where it is.
+      test("SPEC-095 CA-1: a line without author measures as a one-line scorer's", async ({
+        page,
+      }) => {
+        await ready(page, route.path, width);
+        const r = await open(page, FEWER);
+        const home = r.locator('[data-testid="goal-line"][data-team="home"]');
+        await expect(home).toHaveCount(2);
+        const known = home.nth(0);
+        const unknown = home.nth(1);
+        await expect(known).not.toHaveAttribute("data-unknown", /.+/);
+        await expect(unknown).toHaveAttribute("data-unknown", "true");
+        const bar = await box(unknown.getByTestId("goal-unknown-bar"));
+        expect(bar.width).toBe(48);
+        expect(bar.height).toBe(6);
+        expect((await box(unknown)).height).toBe((await box(known)).height);
+        const a = await box(known.getByTestId("goal-minute"));
+        const b = await box(unknown.getByTestId("goal-minute"));
+        expect(b.x).toBe(a.x);
+        expect(b.width).toBe(a.width);
+      });
+
+      test("SPEC-095 CA-6: CD Barco 0–2 Montañeros, only the last away bar pulses", async ({
+        page,
+      }) => {
+        await ready(page, route.path, width);
+        const r = await open(page, BARCO);
+        const bars = r
+          .locator('[data-testid="goal-line"][data-team="away"]')
+          .getByTestId("goal-unknown-bar");
+        await expect(bars).toHaveCount(2);
+        await expect(bars.nth(0)).toHaveAttribute("data-pulse", "false");
+        await expect(bars.nth(0)).toHaveCSS("animation-name", "none");
+        await expect(bars.nth(1)).toHaveAttribute("data-pulse", "true");
+        // CSS Modules prefixes the keyframes' name (as in SPEC-041's test).
+        await expect(bars.nth(1)).toHaveCSS(
+          "animation-name",
+          /unknown-scorer-pulse/,
+        );
+      });
+
+      test("SPEC-095 CA-4: with reduced motion Barco's last bar keeps data-pulse and does not animate", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await ready(page, route.path, width);
+        const r = await open(page, BARCO);
+        const last = r
+          .locator('[data-testid="goal-line"][data-team="away"]')
+          .getByTestId("goal-unknown-bar")
+          .last();
+        await expect(last).toHaveAttribute("data-pulse", "true");
+        await expect(last).toHaveCSS("animation-name", "none");
+      });
+
+      test("SPEC-095 CA-6: Sevilla 2–1 Getafe, three fixed bars", async ({
+        page,
+      }) => {
+        await ready(page, route.path, width);
+        const r = await open(page, NO_SCORERS);
+        const bars = r.getByTestId("goal-unknown-bar");
+        await expect(bars).toHaveCount(3);
+        for (const bar of await bars.all()) {
+          await expect(bar).toHaveAttribute("data-pulse", "false");
+          await expect(bar).toHaveCSS("animation-name", "none");
+        }
+      });
+
       // SPEC-094 CA-6: the goal-lines of each side add up to its score, in
       // every row with a box, Sevilla (no scorer) included.
       test("SPEC-094 CA-6: every unfolded row's goal-lines add up to its score, «gol» in the route's language", async ({
@@ -289,14 +364,15 @@ for (const route of routes) {
           for (const unknown of await r
             .locator('[data-testid="goal-line"][data-unknown="true"]')
             .all()) {
+            // SPEC-095 CA-1, CA-2: the bar, and its words for screen readers.
             await expect(unknown.getByTestId("goal-player")).toHaveText(
-              route.dict.xornada.goalUnknown,
+              route.dict.xornada.goalUnknownScorer,
             );
             await expect(unknown.getByTestId("goal-minute")).toHaveText("");
-            await expect(unknown.getByTestId("goal-player")).toHaveCSS(
-              "color",
-              FG_MUTED,
-            );
+            await expect(unknown.getByTestId("goal-unknown-bar")).toBeVisible();
+            await expect(
+              unknown.getByTestId("goal-unknown-bar"),
+            ).toHaveAttribute("aria-hidden", "true");
           }
         }
         // Sevilla 2–1 without any scorer: 2 + 1 «gol» lines.

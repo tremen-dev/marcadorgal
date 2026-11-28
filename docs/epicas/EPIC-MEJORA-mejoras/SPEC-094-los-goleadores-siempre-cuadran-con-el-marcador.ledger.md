@@ -42,6 +42,7 @@ epica: EPIC-MEJORA
 - F-SPEC-094-1 (implementador): expectativas que cambian además de las que lista CA-6, por consecuencia directa de CA-4/CA-5/CA-6: `explorer-xornada.spec086.test.ts` «only the valid goals come out» (el gol con `minute: "x"` ahora sale sin minuto); `historico.test.ts` línea de «Goles incompletos» (añade «· sin minuto N»); `demo.test.ts` «every match with goals…» (ahora cuadra la lista pintada, no la cruda). En `goals.test.ts` varios casos de SPEC-068 solo cambian el marcador del fixture para que cuadre, sin tocar lo que esperan. Destino: verificador.
 - F-SPEC-094-2 (implementador): en el informe, «goles válidos N» cuenta los goles con minuto y «sin minuto M» los que no lo tienen (los dos ya sin autor sintético). Destino: verificador / titular si prefiere otra lectura.
 - F-SPEC-094-3 (implementador): `e2e/xornada-goleadores-historico.db.spec.ts` (e2e:db) no se ha corrido: requiere Supabase local en Docker. Destino: verificador.
+- **2026-11-28 (SPEC-095) — sucesión de CA-3:** la clave `xornada.goalUnknown` ya no existe; la evidencia vigente de la línea sin autor está en el ledger de SPEC-095 (CA-1, CA-2, CA-3).
 
 ## Cómo retomar (handoff)
 <!-- Estado real del trabajo para la siguiente sesión: qué está hecho, qué falta, dónde seguir. -->
