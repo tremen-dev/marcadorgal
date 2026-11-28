@@ -58,6 +58,7 @@ Medición CA-1 (postgres:17.9 efímero, 60 partidos × 150 Decisions = 9000, tre
 - **F-SPEC-041-6 (N-1 despliegue).** El código nuevo con la vista vieja deja fuera todas las filas (falta la columna; test en `row.test.ts`). La migración va antes, como dice N-1.
 - **F-SPEC-041-7 (N-2, D-8).** Primera animación de la pantalla y pastilla «GOL» sin diseño en `docs/diseno/`: revisión de diseño pendiente con las capturas. El recuadro `box` sobre `--bg-step` es discreto en tema oscuro (`box-*-fila.png`). Destino: titular.
 - **2026-11-03 (SPEC-045 CA-7) — reasignación de destinos:** V-5/F-SPEC-041-1 (`test:db` completo y `e2e:db` contra Supabase local) → SPEC-045 (CA-4 y CA-5).
+- **2026-11-28 (SPEC-095 CA-6) — enmienda de CA-6:** 4.ª entrada de `RECENT_GOALS` (CD Barco 0–2 Montañeros, `away`, 1 min); `xornada-gol-reciente.spec.ts` espera 3 marcas y `sides(BARCO)` = `[false, true]`; `demo.test.ts` 4 instantes y `[1, 1, 1, 6]`. Evidencia en el ledger de SPEC-095.
 
 ## Cómo retomar (handoff)
 <!-- Estado real del trabajo para la siguiente sesión: qué está hecho, qué falta, dónde seguir. -->
