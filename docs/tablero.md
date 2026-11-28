@@ -1,7 +1,7 @@
 <!-- GENERADO por tremen-sdd (scripts/tablero.mjs). NO EDITAR A MANO. -->
 # Tablero
 
-Actualizado: 2026-11-23
+Actualizado: 2026-11-28
 
 ## EPIC-001 — cimientos (hecho)
 
@@ -149,6 +149,7 @@ Actualizado: 2026-11-23
 | Spec | Estado | Último cambio |
 |---|---|---|
 | SPEC-094 — los-goleadores-siempre-cuadran-con-el-marcador | hecho | 2026-11-23 (sdd-verificador) |
+| SPEC-095 — el-goleador-sin-confirmar-se-pinta-como-una-barra | hecho | 2026-11-28 (sdd-verificador) |
 
 ## ADRs
 
@@ -195,6 +196,6 @@ Actualizado: 2026-11-23
 
 ## Resumen
 
-- hecho: 89
+- hecho: 90
 - en-revision: 2
 - borrador: 1
