@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { es } from "@/i18n/es";
 import { gl } from "@/i18n/gl";
 import type { Instant, MatchId, PublicGoal, Score } from "@/model";
-import type { XornadaRow } from "@/xornada/view";
 import { pulseIterations } from "@/xornada/recent-goal";
+import type { XornadaRow } from "@/xornada/view";
 import { TeamGoals } from "../goals/TeamGoals.tsx";
 import { MatchRow, type RecentGoalView } from "./MatchRow.tsx";
 
@@ -609,9 +609,7 @@ describe("SPEC-095 CA-3, CA-5 which bar pulses", () => {
     const [first, last] = bars(html);
     expect(attr(last, "data-pulse")).toBe("true");
     const iterations = pulseIterations(ago(-4), now);
-    expect(attr(last, "style")).toBe(
-      `animation-iteration-count:${iterations}`,
-    );
+    expect(attr(last, "style")).toBe(`animation-iteration-count:${iterations}`);
     // The other bars of the side stay fixed.
     expect(attr(first, "data-pulse")).toBe("false");
     expect(attr(first, "style")).toBeNull();
@@ -673,5 +671,4 @@ describe("SPEC-095 CA-3, CA-5 which bar pulses", () => {
     expect(attr(bars(html)[0], "data-pulse")).toBe("false");
     expect(attr(bars(html)[0], "style")).toBeNull();
   });
-
 });
