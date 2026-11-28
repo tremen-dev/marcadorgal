@@ -2,12 +2,13 @@
 id: SPEC-095
 tipo: spec
 epica: EPIC-MEJORA
-estado: en-progreso
+estado: en-revision
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-28, por: sdd-arquitecto}
   - {estado: aprobada, fecha: 2026-11-28, por: Alberto Fojo}
   - {estado: en-progreso, fecha: 2026-11-28, por: sdd-implementador}
+  - {estado: en-revision, fecha: 2026-11-28, por: sdd-implementador}
 ---
 # SPEC-095 — El goleador sin confirmar se pinta como una barra
 

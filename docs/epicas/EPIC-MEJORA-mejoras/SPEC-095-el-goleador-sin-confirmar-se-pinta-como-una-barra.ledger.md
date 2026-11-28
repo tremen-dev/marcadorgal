@@ -7,7 +7,7 @@ epica: EPIC-MEJORA
 
 ## Resumen
 - Fase: <!-- refleja el estado de la spec; la fuente de verdad es el frontmatter de la spec -->
-- Rama: `ft/SPEC-095-el-goleador-sin-confirmar-se-pinta-como-una-barra`
+- Rama: `ft/SPEC-095-goleador-sin-confirmar`
 
 ## Matriz de criterios de aceptación
 <!-- Escritores: sdd-implementador rellena Implementado y Test; sdd-verificador rellena Verif. y Estado. Nunca al revés. -->
@@ -15,7 +15,13 @@ epica: EPIC-MEJORA
 <!-- Un CA está ✅ solo cuando Implementado + Test + Verif. aplicables están en verde. Una salvedad se marca ⚠️, nunca ✅. -->
 | CA | Implementado (fichero) | Test (fichero/caso) | Verif. | Estado |
 |---|---|---|---|---|
-| CA-1 | | | | ❌ |
+| CA-1 | `src/components/goals/TeamGoals.tsx` (barra `goal-unknown-bar` en `goal-player`), `TeamGoals.module.css` (`.unknownBar`) | `src/components/xornada/goals.test.ts` «SPEC-094 CA-3 / SPEC-095 CA-1, CA-2 … the bar…», «SPEC-095 CA-1, CA-4 … draws a fixed 48 x 6 pill…»; `e2e/xornada-goleadores.spec.ts` «SPEC-095 CA-1: a line without author measures as a one-line scorer's» (Compostela 2–0, 360/1440, gl/es) | | ❌ |
+| CA-2 | `TeamGoals.tsx` (span `srOnly` con `xornada.goalUnknownScorer`), `TeamGoals.module.css` (`.srOnly`), `src/i18n/gl.ts`, `src/i18n/es.ts` (fuera `goalUnknown`) | `src/components/xornada/goals.test.ts` «… the bar, its words in gl and es and no kind» (textContent gl/es, sin clave `goalUnknown`); `e2e/xornada-goleadores.spec.ts` «SPEC-094 CA-6: every unfolded row's goal-lines…» (texto por idioma) | | ❌ |
+| CA-3 | `TeamGoals.tsx` (prop `live`, `data-pulse`, `style` = el de la píldora), `src/components/xornada/MatchRow.tsx` (`live={row.status === "live"}`); `DirectosView.tsx` sin cambio | `src/components/xornada/goals.test.ts` «SPEC-095 CA-3, CA-5 which bar pulses»: live+reciente+última; otras `unknown` del lado; `finished` en ventana; ventana caducada (MatchRow y TeamGoals); `/directos` sin `live` | | ❌ |
+| CA-4 | `TeamGoals.module.css` (`.unknownBar[data-pulse="true"]`, `@keyframes unknown-scorer-pulse`, `prefers-reduced-motion`) | `src/components/xornada/goals.test.ts` «pulses only with data-pulse, by opacity, and never with reduced motion». **Falta** el Playwright con reduced motion sobre la fila de CA-6: ver F-SPEC-095-1 | | ❌ |
+| CA-5 | `TeamGoals.tsx` (un único objeto `pulse` para barra y píldora) | `src/components/xornada/goals.test.ts` «CA-5: the pill after the bar, with the very same inline style» | | ❌ |
+| CA-6 | Expectativas cambiadas: `src/components/xornada/goals.test.ts` (l.~134, ~484-489), `e2e/xornada-goleadores.spec.ts` (l.~293: texto `goalUnknownScorer` y barra en vez de `FG_MUTED`). **Sin** fila nueva en `demoMatches`: ver F-SPEC-095-1 | `e2e/xornada-goleadores.spec.ts` «SPEC-095 CA-6: Sevilla 2–1 Getafe, three fixed bars» (`animation-name` `none`, 360/1440, gl/es). **Falta** la barra que late en la fila de demo | | ❌ |
+| CA-7 | `package.json`/`package-lock.json` 0.12.1 → 0.13.0 (`npm version minor`) | typecheck + lint (worktree LF) + test (4875 ok) + build; `npm run e2e`: 469 passed, 1 skipped (5.6 min) | | ❌ |
 
 ## Veredicto del verificador
 <!-- GREEN/RED + fecha + resumen. Lo escribe SOLO sdd-verificador. -->
@@ -25,6 +31,10 @@ epica: EPIC-MEJORA
 
 ## Salvedades / follow-ups
 <!-- IDs F-SPEC-095-1, F-SPEC-095-2… con destino (spec futura o EPIC-MEJORA). -->
+- **F-SPEC-095-1 (bloqueante de CA-6 y del Playwright de CA-4; destino: arquitecto/titular).** CA-6 pide una fila `live` con gol reciente y menos goleadores que goles «sin tocar LIVE ni BOTH» y con «el resto de e2e sin tocar sus expectativas». No cabe: toda fila con gol reciente marca su marcador (`[data-recent-goal]`) y `e2e/xornada-gol-reciente.spec.ts` fija `toHaveCount(2)` (l.~61, ~173, ~199, ~223), `sides(OLD) = [false, false]` y 2 `recent-goal-tag`; `src/xornada/demo.test.ts` fija 3 instantes, 2 marcados y `[1, 1, 6]`. La candidata natural es Compostela 2–0 Ourense CF (live, 1 goleador de 2), que es justo `OLD` (gol de hace 6 min, sin marca). Opciones: (a) añadir un 4.º `RECENT_GOALS` a otra fila live y subir esos conteos a 3; (b) bajar `OLD` a 1 min y mover el caso «caducado» a otra fila. Ambas tocan expectativas de SPEC-041; requieren enmienda de la spec.
 
 ## Cómo retomar (handoff)
 <!-- Estado real del trabajo para la siguiente sesión: qué está hecho, qué falta, dónde seguir. -->
+- Hecho: CA-1, CA-2, CA-3, CA-5, CA-7; CA-4 en Vitest; CA-6 en expectativas cambiadas y Sevilla fija.
+- Falta: F-SPEC-095-1 (fila de demo que late + sus dos Playwright: `unknown-scorer-pulse` en CA-6 y `none` con reduced motion en CA-4). Con la enmienda, es una entrada en `RECENT_GOALS` de `src/xornada/demo.ts` y dos tests en `e2e/xornada-goleadores.spec.ts`.
+- Lint fiable en worktree LF (`git -c core.autocrlf=false worktree add`): el árbol Windows da ruido CRLF.
