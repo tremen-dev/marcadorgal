@@ -9,6 +9,8 @@ historial:
   - {estado: aprobada, fecha: 2026-11-28, por: Alberto Fojo}
   - {estado: en-progreso, fecha: 2026-11-28, por: sdd-implementador}
   - {estado: en-revision, fecha: 2026-11-28, por: sdd-implementador}
+  - {estado: en-progreso, fecha: 2026-11-28, por: sdd-implementador}
+  - {estado: en-revision, fecha: 2026-11-28, por: sdd-implementador}
 ---
 # SPEC-095 — El goleador sin confirmar se pinta como una barra
 
