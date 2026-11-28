@@ -23,6 +23,8 @@ const VARIANTS = [
 const LIVE = "primera-rfef-g1-2026-27-j6-bilbao-athletic-ud-ourense";
 const FINISHED = "segunda-division-2026-27-j9-real-oviedo-real-sporting";
 const OLD = "segunda-rfef-g1-2026-27-j5-sd-compostela-ourense-cf";
+// SPEC-095 CA-6: a live without scorers, its away side marked.
+const BARCO = "tercera-rfef-g1-2026-27-j5-cd-barco-atletico-coruna-montaneros";
 const WIDTHS = [360, 390, 1024, 1440, 1920] as const;
 // QA_CAPTURE_DIR=docs/epicas/EPIC-003-xornada-publica/_qa/SPEC-041
 const CAPTURES = process.env.QA_CAPTURE_DIR;
@@ -58,10 +60,11 @@ async function checkMarked(
   mark: "box" | "label",
   dict: typeof gl | typeof es,
 ) {
-  await expect(marked(page)).toHaveCount(2);
+  await expect(marked(page)).toHaveCount(3);
   expect(await sides(page, LIVE)).toEqual([true, false]);
   expect(await sides(page, FINISHED)).toEqual([false, true]);
   expect(await sides(page, OLD)).toEqual([false, false]);
+  expect(await sides(page, BARCO)).toEqual([false, true]);
   await expect(row(page, LIVE).getByTestId("score").first()).toHaveText("1");
   for (const score of await marked(page).all()) {
     await expect(score).toHaveCSS("animation-duration", "1s");
@@ -82,7 +85,7 @@ async function checkMarked(
   );
   const tags = page.getByTestId("recent-goal-tag");
   if (mark === "label") {
-    await expect(tags).toHaveCount(2);
+    await expect(tags).toHaveCount(3);
     for (const tag of await tags.all()) {
       await expect(tag).toBeVisible();
       await expect(tag).toHaveText(dict.xornada.recentGoalLabel);
@@ -170,7 +173,7 @@ for (const variant of VARIANTS) {
         const left = until - (await page.evaluate(() => Date.now()));
         expect(left).toBeGreaterThan(3 * 60_000);
         await page.clock.fastForward(left - 1_000);
-        await expect(marked(page)).toHaveCount(2);
+        await expect(marked(page)).toHaveCount(3);
         await page.clock.fastForward(1_000);
         await expect(marked(page)).toHaveCount(0, { timeout: 1_000 });
         // And 5 min after the render, nothing left.
@@ -196,11 +199,11 @@ for (const variant of VARIANTS) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 390, height: 900 });
       await page.goto(url);
-      await expect(marked(page)).toHaveCount(2);
+      await expect(marked(page)).toHaveCount(3);
       for (const score of await marked(page).all())
         await expect(score).toHaveCSS("animation-name", "none");
       if (variant.mark === "label")
-        await expect(page.getByTestId("recent-goal-tag")).toHaveCount(2);
+        await expect(page.getByTestId("recent-goal-tag")).toHaveCount(3);
       await capture(page, `${name}-390-movimiento-reducido`, row(page, LIVE));
     });
 
@@ -220,7 +223,7 @@ for (const variant of VARIANTS) {
       await page.goto(url);
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
-        await expect(marked(page)).toHaveCount(2);
+        await expect(marked(page)).toHaveCount(3);
         await checkLayout(page);
       }
     });

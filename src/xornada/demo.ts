@@ -378,7 +378,9 @@ export const DEMO_MATCHES: readonly PublicMatch[] = z
 // SPEC-041 CA-6: the goals of the demonstration, relative to the instant of
 // its render (the page is rendered per request): a home goal of 1 min ago in
 // a live (Bilbao Athletic, the longest name), an away goal of 1 min ago in a
-// finished (H-6) and a home goal of 6 min ago, no longer marked.
+// finished (H-6), a home goal of 6 min ago, no longer marked, and (SPEC-095
+// CA-6) an away goal of 1 min ago in CD Barco 0–2 Montañeros, a live without
+// scorers, so its last bar pulses.
 const RECENT_GOALS: readonly [
   matchId: string,
   side: "home" | "away",
@@ -387,6 +389,7 @@ const RECENT_GOALS: readonly [
   ["primera-rfef-g1-2026-27-j6-bilbao-athletic-ud-ourense", "home", 1],
   ["segunda-division-2026-27-j9-real-oviedo-real-sporting", "away", 1],
   ["segunda-rfef-g1-2026-27-j5-sd-compostela-ourense-cf", "home", 6],
+  ["tercera-rfef-g1-2026-27-j5-cd-barco-atletico-coruna-montaneros", "away", 1],
 ];
 
 export function demoMatches(now: Instant): PublicMatch[] {

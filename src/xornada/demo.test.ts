@@ -116,8 +116,9 @@ describe("SPEC-023 CA-8 demonstration days", () => {
 });
 
 // SPEC-041 CA-6: relative to the render, a home goal of 1 min ago in a live,
-// an away goal of 1 min ago in a finished and one of 6 min ago (no mark),
-// the demo's longest name on a marked side.
+// an away goal of 1 min ago in a finished, one of 6 min ago (no mark) and
+// (SPEC-095 CA-6) an away goal of 1 min ago in CD Barco 0–2 Montañeros, a
+// live; the demo's longest name on a marked side.
 describe("SPEC-041 CA-6 recent goals in the demonstration", () => {
   const NOW = "2026-11-02T18:00:00.000Z";
   const now = Date.parse(NOW);
@@ -130,16 +131,16 @@ describe("SPEC-041 CA-6 recent goals in the demonstration", () => {
     ];
   });
 
-  it("every match still validates, and only three have an instant", () => {
+  it("every match still validates, and only four have an instant", () => {
     for (const m of matches)
       expect(PublicMatch.safeParse(m).error).toBeUndefined();
     const scored = matches.filter(
       (m) => m.homeScoredAt !== null || m.awayScoredAt !== null,
     );
-    expect(scored).toHaveLength(3);
+    expect(scored).toHaveLength(4);
   });
 
-  it("a home goal of 1 min ago in a live and an away goal of 1 min ago in a finished are marked", () => {
+  it("a home goal of 1 min ago in a live and away goals of 1 min ago in a finished and in a live are marked", () => {
     expect(
       marked.map(({ m, side }) => [
         m.status,
@@ -149,15 +150,16 @@ describe("SPEC-041 CA-6 recent goals in the demonstration", () => {
       expect.arrayContaining([
         ["live", "home"],
         ["finished", "away"],
+        ["live", "away"],
       ]),
     );
-    expect(marked).toHaveLength(2);
+    expect(marked).toHaveLength(3);
     const ago = matches
       .flatMap((m) => [m.homeScoredAt, m.awayScoredAt])
       .filter((x) => x !== null)
       .map((x) => (now - Date.parse(x)) / 60_000)
       .sort();
-    expect(ago).toEqual([1, 1, 6]);
+    expect(ago).toEqual([1, 1, 1, 6]);
   });
 
   it("the longest name of the demonstration is on a marked side", () => {

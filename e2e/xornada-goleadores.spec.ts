@@ -25,6 +25,9 @@ const UNPLAYED = "primera-division-2026-27-j8-athletic-club-real-sociedad";
 // SPEC-095 CA-1: Compostela 2–0 Ourense CF, live, one home scorer of two
 // goals (a one-line name and a line without author in the same block).
 const FEWER = "segunda-rfef-g1-2026-27-j5-sd-compostela-ourense-cf";
+// SPEC-095 CA-6: CD Barco 0–2 Montañeros, live, no scorer, away scored 1 min
+// ago (RECENT_GOALS): its last bar pulses.
+const BARCO = "tercera-rfef-g1-2026-27-j5-cd-barco-atletico-coruna-montaneros";
 
 const rgb = (value: string): string => {
   const [r, g, b] = [1, 3, 5].map((i) =>
@@ -280,6 +283,39 @@ for (const route of routes) {
         const b = await box(unknown.getByTestId("goal-minute"));
         expect(b.x).toBe(a.x);
         expect(b.width).toBe(a.width);
+      });
+
+      test("SPEC-095 CA-6: CD Barco 0–2 Montañeros, only the last away bar pulses", async ({
+        page,
+      }) => {
+        await ready(page, route.path, width);
+        const r = await open(page, BARCO);
+        const bars = r
+          .locator('[data-testid="goal-line"][data-team="away"]')
+          .getByTestId("goal-unknown-bar");
+        await expect(bars).toHaveCount(2);
+        await expect(bars.nth(0)).toHaveAttribute("data-pulse", "false");
+        await expect(bars.nth(0)).toHaveCSS("animation-name", "none");
+        await expect(bars.nth(1)).toHaveAttribute("data-pulse", "true");
+        // CSS Modules prefixes the keyframes' name (as in SPEC-041's test).
+        await expect(bars.nth(1)).toHaveCSS(
+          "animation-name",
+          /unknown-scorer-pulse/,
+        );
+      });
+
+      test("SPEC-095 CA-4: with reduced motion Barco's last bar keeps data-pulse and does not animate", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await ready(page, route.path, width);
+        const r = await open(page, BARCO);
+        const last = r
+          .locator('[data-testid="goal-line"][data-team="away"]')
+          .getByTestId("goal-unknown-bar")
+          .last();
+        await expect(last).toHaveAttribute("data-pulse", "true");
+        await expect(last).toHaveCSS("animation-name", "none");
       });
 
       test("SPEC-095 CA-6: Sevilla 2–1 Getafe, three fixed bars", async ({
