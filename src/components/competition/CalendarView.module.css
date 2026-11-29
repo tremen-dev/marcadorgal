@@ -111,6 +111,26 @@
   border: var(--hairline) solid var(--marca);
 }
 
+/* SPEC-099 CA-2: final score, tabular digits (longhands, no font shorthand). */
+.score {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.finishedBadge {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--fg-dim);
+  background: var(--bg-step);
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+}
+
 .tbdBadge {
   font-family: var(--mono);
   font-size: 9px;

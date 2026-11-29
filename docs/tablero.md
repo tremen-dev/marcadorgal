@@ -153,6 +153,7 @@ Actualizado: 2026-11-29
 | SPEC-094 — los-goleadores-siempre-cuadran-con-el-marcador | hecho | 2026-11-23 (sdd-verificador) |
 | SPEC-095 — el-goleador-sin-confirmar-se-pinta-como-una-barra | hecho | 2026-11-28 (sdd-verificador) |
 | SPEC-098 — liga-f-en-directo-y-finales-en-la-xornada | en-revision | 2026-11-29 (sdd-implementador) |
+| SPEC-099 — fechas-y-resultados-pasados-de-2-fed-fem-g1-desde-la-rfef | en-revision | 2026-11-29 (sdd-implementador) |
 
 ## ADRs
 
@@ -201,5 +202,5 @@ Actualizado: 2026-11-29
 ## Resumen
 
 - hecho: 90
-- en-revision: 5
+- en-revision: 6
 - borrador: 1

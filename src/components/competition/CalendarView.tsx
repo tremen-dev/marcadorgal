@@ -5,6 +5,7 @@ import {
   type Locale,
   t,
 } from "../../i18n/index.ts";
+import { calendarResult } from "../../lib/calendar-result.ts";
 import { kickoffPrecision } from "../../lib/kickoff-precision.ts";
 import type { Instant } from "../../model/index.ts";
 import { getGalicianClub, isGalicianClub } from "../../model/index.ts";
@@ -26,6 +27,10 @@ export type CalendarViewMatch = {
   timeConfirmed?: boolean;
   // SPEC-091 CA-3: explorer's; absent means true.
   dateConfirmed?: boolean;
+  // SPEC-099 CA-1/CA-2: final result of a closed match (explorer's), both
+  // or neither; only the calendar of explorer carries it.
+  homeScore?: number;
+  awayScore?: number;
 };
 
 export type CalendarViewData = { matches: readonly CalendarViewMatch[] };
@@ -119,6 +124,9 @@ export function CalendarView({ calendarData, locale }: Props) {
                       timeConfirmed: m.timeConfirmed,
                       dateConfirmed: m.dateConfirmed,
                     });
+              // SPEC-099 CA-2: a finished match shows its score and the
+              // «finished» status as text, after its day (and hour).
+              const result = calendarResult(m);
 
               return (
                 <div
@@ -183,16 +191,34 @@ export function CalendarView({ calendarData, locale }: Props) {
                             precision === "exact",
                           )}
                         </span>
-                        {m.timeConfirmed === true && precision === "exact" && (
-                          <span className={styles.confirmedBadge}>
-                            {t(locale, "competitions.confirmedTime")}
-                          </span>
-                        )}
+                        {!result &&
+                          m.timeConfirmed === true &&
+                          precision === "exact" && (
+                            <span className={styles.confirmedBadge}>
+                              {t(locale, "competitions.confirmedTime")}
+                            </span>
+                          )}
                         {precision === "date" && (
                           <span className={styles.tbdBadge}>
                             {t(locale, "competitions.tbdTime")}
                           </span>
                         )}
+                      </>
+                    )}
+                    {result && (
+                      <>
+                        <span
+                          className={styles.score}
+                          data-testid="calendar-score"
+                        >
+                          {`${result.home}–${result.away}`}
+                        </span>
+                        <span
+                          className={styles.finishedBadge}
+                          data-testid="calendar-status"
+                        >
+                          {t(locale, "status.finished")}
+                        </span>
                       </>
                     )}
                   </div>

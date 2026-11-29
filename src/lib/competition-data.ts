@@ -5,6 +5,7 @@ import type { CalendarViewData } from "../components/competition/CalendarView.ts
 import { isAllowedCompetition } from "../model/index.ts";
 import { COMPETITION_SOURCES } from "./competition-sources.ts";
 import {
+  calendarResult,
   getOfficialCalendar,
   getStandings,
   type OfficialCalendarResponse,
@@ -103,13 +104,18 @@ function explorerCalendar(data: OfficialCalendarResponse): CalendarViewData {
   );
   const nameOf = (id: string) => resolveTeamNames(id, given.get(id)).name;
   return {
-    matches: data.matches.map((m) => ({
-      ...m,
-      home: nameOf(m.home),
-      away: nameOf(m.away),
-      homeId: m.home,
-      awayId: m.away,
-    })),
+    matches: data.matches.map(({ homeScore, awayScore, ...m }) => {
+      // SPEC-099 CA-1: an incomplete or non-integer pair is no result.
+      const result = calendarResult({ homeScore, awayScore });
+      return {
+        ...m,
+        home: nameOf(m.home),
+        away: nameOf(m.away),
+        homeId: m.home,
+        awayId: m.away,
+        ...(result ? { homeScore: result.home, awayScore: result.away } : {}),
+      };
+    }),
   };
 }
 
