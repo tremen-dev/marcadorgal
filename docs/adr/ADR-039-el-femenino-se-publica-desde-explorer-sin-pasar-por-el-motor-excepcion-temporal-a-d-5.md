@@ -9,7 +9,7 @@ aprobada-por: Alberto Fojo
 ---
 # ADR-039: El femenino se publica desde explorer sin pasar por el motor (excepción temporal a D-5)
 
-- Deciders: sdd-arquitecto propone (2026-11-29) a encargo del orquestador. **Alberto Fojo (titular)** eligió el 2026-11-29 la opción «(b)»: SPEC-098 con el feed aparte más este ADR, con la homogeneización como trabajo posterior. Pendiente de su aprobación.
+- Deciders: sdd-arquitecto propone (2026-11-29) a encargo del orquestador. **Alberto Fojo (titular)** eligió el 2026-11-29 la opción «(b)»: SPEC-098 con el feed aparte más este ADR, con la homogeneización como trabajo posterior. Aprobado por el titular el 2026-11-29.
 - Specs relacionadas: SPEC-055 (origen), SPEC-086, SPEC-088, SPEC-091, SPEC-097 (precedente), SPEC-098 (lo consume: feed `/api/export/scores`). ADR-023 §4–§5 (export de partidos, sin cambios), ADR-030 (outbox de tuits).
 
 ## Contexto

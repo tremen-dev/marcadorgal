@@ -1,7 +1,7 @@
 <!-- GENERADO por tremen-sdd (scripts/tablero.mjs). NO EDITAR A MANO. -->
 # Tablero
 
-Actualizado: 2026-11-28
+Actualizado: 2026-11-29
 
 ## EPIC-001 — cimientos (hecho)
 
@@ -122,6 +122,8 @@ Actualizado: 2026-11-28
 | SPEC-078 — el-test-de-spec-069-no-depende-del-calendario-vivo | hecho | 2026-11-10 (sdd-verificador) |
 | SPEC-080 — test-db-path-delimiter-windows | hecho | 2026-11-10 (sdd-verificador) |
 | SPEC-092 — la-semana-siguiente-a-la-portada-es-alcanzable-cuando-la-portada-mezcla-semanas | hecho | 2026-11-17 (sdd-verificador) |
+| SPEC-096 — una-competicion-que-entra-con-una-actualizacion-en-vivo-respeta-las-ligas-elegidas | en-revision | 2026-11-29 (sdd-implementador) |
+| SPEC-097 — un-partido-aplazado-no-retiene-a-una-competicion-femenina-en-una-xornada-pasada | en-revision | 2026-11-29 (sdd-implementador) |
 
 ## EPIC-MANT — mantenimiento (borrador)
 
@@ -150,6 +152,7 @@ Actualizado: 2026-11-28
 |---|---|---|
 | SPEC-094 — los-goleadores-siempre-cuadran-con-el-marcador | hecho | 2026-11-23 (sdd-verificador) |
 | SPEC-095 — el-goleador-sin-confirmar-se-pinta-como-una-barra | hecho | 2026-11-28 (sdd-verificador) |
+| SPEC-098 — liga-f-en-directo-y-finales-en-la-xornada | en-revision | 2026-11-29 (sdd-implementador) |
 
 ## ADRs
 
@@ -193,9 +196,10 @@ Actualizado: 2026-11-28
 | ADR-036 | borrador | supabase-realtime-en-el-plan-free-si-se-enciende-cuando-y-con-que-criterio | 2026-11-11 (sdd-arquitecto) |
 | ADR-037 | aprobada | funciones-de-vercel-en-dub1-junto-a-la-base | 2026-11-12 (Alberto Fojo) |
 | ADR-038 | borrador | speed-insights-para-medir-la-carga-real-sin-cookie | 2026-11-11 (sdd-arquitecto) |
+| ADR-039 | aprobada | el-femenino-se-publica-desde-explorer-sin-pasar-por-el-motor-excepcion-temporal-a-d-5 | 2026-11-29 (Alberto Fojo) |
 
 ## Resumen
 
 - hecho: 90
-- en-revision: 2
+- en-revision: 5
 - borrador: 1
