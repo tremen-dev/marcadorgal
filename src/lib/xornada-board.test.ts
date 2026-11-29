@@ -149,6 +149,12 @@ function doubles({
           if (dayFails) throw new Error("explorer down");
           return { ...DAY, date };
         }),
+      // SPEC-098: Liga F reads the score feed; the same rows and timing.
+      scores: (date) =>
+        after(day, () => {
+          if (dayFails) throw new Error("explorer down");
+          return { ...DAY, date };
+        }),
       calendar: (competition) =>
         after(calendar, () => {
           if (calendarFails) throw new Error("explorer down");
@@ -292,7 +298,7 @@ describe("SPEC-085 CA-3 Explorer with a deadline in the render", () => {
         readXornadaBoard(
           {
             reader: d.reader,
-            explorer: { calendar: never, dayMatches: never },
+            explorer: { calendar: never, dayMatches: never, scores: never },
             now: NOW,
             aliases: null,
             timeoutMs,
@@ -321,7 +327,11 @@ describe("SPEC-085 CA-3 Explorer with a deadline in the render", () => {
         readXornadaBoard(
           {
             reader: d.reader,
-            explorer: { calendar: d.explorer.calendar, dayMatches: never },
+            explorer: {
+              calendar: d.explorer.calendar,
+              dayMatches: never,
+              scores: never,
+            },
             now: NOW,
             aliases: null,
             timeoutMs,
@@ -343,9 +353,15 @@ describe("SPEC-085 CA-3 Explorer with a deadline in the render", () => {
       .spyOn(client, "getOfficialCalendar")
       .mockResolvedValue(CALENDAR);
     const day = vi.spyOn(client, "getDayMatches").mockResolvedValue(DAY);
+    const scores = vi.spyOn(client, "getScores").mockResolvedValue(DAY);
     const explorer = renderExplorer();
     await explorer.calendar("liga-f", "2026-27");
     await explorer.dayMatches("2026-11-08");
+    await explorer.scores("2026-11-08");
+    // SPEC-098 CA-1: the feed within the same deadline.
+    expect(scores).toHaveBeenCalledWith("2026-11-08", undefined, {
+      timeoutMs: EXPLORER_ENRICHMENT_TIMEOUT_MS,
+    });
     expect(calendar).toHaveBeenCalledWith("liga-f", "2026-27", undefined, {
       timeoutMs: EXPLORER_ENRICHMENT_TIMEOUT_MS,
     });
@@ -385,6 +401,7 @@ describe("SPEC-085 CA-4 the women calendar is cached", () => {
     const explorer = {
       calendar: cachedCalendar(calendar, () => now),
       dayMatches: d.explorer.dayMatches,
+      scores: d.explorer.scores,
     };
     const read = () =>
       readXornadaBoard(
@@ -417,6 +434,7 @@ describe("SPEC-085 CA-4 the women calendar is cached", () => {
     const explorer = {
       calendar: cachedCalendar(calendar, () => NOW),
       dayMatches: d.explorer.dayMatches,
+      scores: d.explorer.scores,
     };
     const read = () =>
       readXornadaBoard(
@@ -452,7 +470,11 @@ describe("SPEC-085 CA-5 one request per day", () => {
     const read = await readXornadaBoard(
       {
         reader: d.reader,
-        explorer: { calendar: d.explorer.calendar, dayMatches },
+        explorer: {
+          calendar: d.explorer.calendar,
+          dayMatches,
+          scores: d.explorer.scores,
+        },
         now: NOW,
         aliases: null,
       },
@@ -473,7 +495,11 @@ describe("SPEC-085 CA-5 one request per day", () => {
     await readXornadaBoard(
       {
         reader: d.reader,
-        explorer: { calendar: d.explorer.calendar, dayMatches },
+        explorer: {
+          calendar: d.explorer.calendar,
+          dayMatches,
+          scores: d.explorer.scores,
+        },
         now: NOW,
         aliases: null,
       },
@@ -491,6 +517,7 @@ describe("SPEC-085 CA-5 one request per day", () => {
         calls += 1;
         return d.explorer.dayMatches(date);
       },
+      scores: d.explorer.scores,
     };
     const deps = { reader: d.reader, explorer, now: NOW, aliases: null };
     await readXornadaBoard(deps, "gl");

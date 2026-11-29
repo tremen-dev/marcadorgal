@@ -149,6 +149,7 @@ describe("SPEC-091 CA-2 sources", () => {
         };
       },
       dayMatches: async (date) => ({ date, exportedAt: date, matches: [] }),
+      scores: async (date) => ({ date, exportedAt: date, matches: [] }),
     });
     expect(calls.sort()).toEqual(["liga-f", G1]);
   });
@@ -228,6 +229,12 @@ function explorerOf(
       matches: calendars[competition] ?? [],
     }),
     dayMatches: (date) =>
+      (
+        days[date] ??
+        (async () => ({ date, exportedAt: `${date}T00:00:00Z`, matches: [] }))
+      )(),
+    // SPEC-098: Liga F reads the score feed; the same rows by date.
+    scores: (date) =>
       (
         days[date] ??
         (async () => ({ date, exportedAt: `${date}T00:00:00Z`, matches: [] }))

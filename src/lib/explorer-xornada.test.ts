@@ -6,6 +6,12 @@ import {
   WOMEN_COMPETITIONS,
 } from "./explorer-xornada.ts";
 
+// SPEC-098: Liga F reads the score feed; the same rows answer both reads.
+const spyDays = (value: Awaited<ReturnType<typeof client.getDayMatches>>) => {
+  vi.spyOn(client, "getDayMatches").mockResolvedValue(value);
+  vi.spyOn(client, "getScores").mockResolvedValue(value);
+};
+
 describe("WOMEN_COMPETITIONS", () => {
   // SPEC-088 CA-1: the federation calendars of explorer are generated.
   // SPEC-091 CA-2 (amends SPEC-088 CA-1): G1 has its official calendar.
@@ -138,7 +144,7 @@ describe("fetchWomenXornadaMatches", () => {
         throw new Error("Unknown competition");
       });
 
-    vi.spyOn(client, "getDayMatches").mockResolvedValue({
+    spyDays({
       date: "2026-11-09",
       exportedAt: "2026-11-07T00:00:00Z",
       matches: [
@@ -209,7 +215,7 @@ describe("fetchWomenXornadaMatches", () => {
       },
     );
 
-    vi.spyOn(client, "getDayMatches").mockResolvedValue({
+    spyDays({
       date: "2026-11-09",
       exportedAt: "2026-11-07T00:00:00Z",
       matches: [],
@@ -265,7 +271,7 @@ describe("SPEC-070 CA-6 the women xornada pairs by competition", () => {
 
   it("same canonical teams, other competition: only the liga-f row is used", async () => {
     vi.spyOn(client, "getOfficialCalendar").mockImplementation(ligaFOnly);
-    vi.spyOn(client, "getDayMatches").mockResolvedValue({
+    spyDays({
       date: "2026-11-09",
       exportedAt: "2026-11-09T20:00:00Z",
       // The other competition last: the old Map kept the last one.
@@ -282,7 +288,7 @@ describe("SPEC-070 CA-6 the women xornada pairs by competition", () => {
 
   it("a row without competition is not used", async () => {
     vi.spyOn(client, "getOfficialCalendar").mockImplementation(ligaFOnly);
-    vi.spyOn(client, "getDayMatches").mockResolvedValue({
+    spyDays({
       date: "2026-11-09",
       exportedAt: "2026-11-09T20:00:00Z",
       matches: [row(undefined, 4, "Sen competición")],
@@ -297,7 +303,7 @@ describe("SPEC-070 CA-6 the women xornada pairs by competition", () => {
   it("two rows of the same competition and teams: the match does not come out", async () => {
     vi.spyOn(client, "getOfficialCalendar").mockImplementation(ligaFOnly);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.spyOn(client, "getDayMatches").mockResolvedValue({
+    spyDays({
       date: "2026-11-09",
       exportedAt: "2026-11-09T20:00:00Z",
       matches: [row("liga-f", 2, "Unha"), row("liga-f", 3, "Outra")],

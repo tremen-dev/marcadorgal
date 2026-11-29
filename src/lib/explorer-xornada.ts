@@ -16,7 +16,9 @@ import {
   type DayMatchesResponse,
   getDayMatches,
   getOfficialCalendar,
+  getScores,
   type OfficialCalendarResponse,
+  type ScoresResponse,
 } from "./explorer-client.ts";
 import {
   EXPLORER_ENRICHMENT_TIMEOUT_MS,
@@ -41,6 +43,14 @@ export const WOMEN_COMPETITIONS: readonly CompetitionCode[] = [
   "liga-f",
   "segunda-federacion-fem-g1",
 ];
+
+// SPEC-098 CA-2 (ADR-039 §3): the competitions paired only against the
+// score feed of explorer, never against the day export.
+export const SCORE_FEED_COMPETITIONS: readonly CompetitionCode[] = ["liga-f"];
+
+// SPEC-098 CA-6: a live row of the feed older than this (three lost reads of
+// its 2-min cadence) says sen_sinal.
+export const FEED_STALE_MS = 6 * 60_000;
 
 const WOMEN_TEAM_NAMES: Readonly<
   Record<string, { name: string; shortName: string }>
@@ -301,14 +311,15 @@ export function findActiveRound(
   return rounds.length > 0 ? Math.max(...rounds) : 1;
 }
 
-// The two Explorer reads of the women xornada (SPEC-085 CA-2): injected by
-// the board read, the client by default.
+// The Explorer reads of the women xornada (SPEC-085 CA-2; SPEC-098 CA-1 the
+// score feed): injected by the board read, the client by default.
 export type WomenExplorer = {
   calendar(
     competition: string,
     season: string,
   ): Promise<OfficialCalendarResponse>;
   dayMatches(date: string): Promise<DayMatchesResponse>;
+  scores(date: string): Promise<ScoresResponse>;
 };
 
 // Every request with its deadline (SPEC-085 CA-3, M-15): it aborts the socket.
@@ -316,7 +327,11 @@ export const clientExplorer = (timeoutMs: number): WomenExplorer => ({
   calendar: (competition, season) =>
     getOfficialCalendar(competition, season, undefined, { timeoutMs }),
   dayMatches: (date) => getDayMatches(date, undefined, { timeoutMs }),
+  scores: (date) => getScores(date, undefined, { timeoutMs }),
 });
+
+const readsFeed = (comp: CompetitionCode): boolean =>
+  SCORE_FEED_COMPETITIONS.includes(comp);
 
 // SPEC-085 CA-3: the whole read (calendars, then days) has one deadline,
 // EXPLORER_ENRICHMENT_TIMEOUT_MS by default; past it, no women ([]).
@@ -358,7 +373,10 @@ async function womenMatches(
     teamsMap: Map<string, string>;
   }> = [];
 
+  // The day export for the other competitions (and today, as before); the
+  // score feed for SCORE_FEED_COMPETITIONS (SPEC-098 CA-2).
   const allDates = new Set<string>([nowIso.slice(0, 10)]);
+  const feedDates = new Set<string>();
 
   for (const res of calendarResults) {
     if (
@@ -373,8 +391,9 @@ async function womenMatches(
     const roundMatches = selectXornadaMatches(cal, nowIso);
     if (roundMatches.length === 0) continue;
 
+    const dates = readsFeed(comp) ? feedDates : allDates;
     for (const m of roundMatches) {
-      for (const d of rowDays(m, nowIso)) allDates.add(d);
+      for (const d of rowDays(m, nowIso)) dates.add(d);
     }
 
     const meta = getCompetitionMetadata(comp);
@@ -399,8 +418,11 @@ async function womenMatches(
   // that cannot be read stays out of the map (SPEC-086 CA-1): its matches do
   // not come out, never as scheduled.
   const rowsByDate = new Map<string, ExplorerRow[]>();
-  await Promise.all(
-    [...allDates].map(async (d) => {
+  // SPEC-098 CA-5: a day of the feed that cannot be read is not dropped
+  // like the export's; its matches say scheduled (sen_sinal past the term).
+  const feedByDate = new Map<string, ExplorerRow[]>();
+  await Promise.all([
+    ...[...allDates].map(async (d) => {
       try {
         const res = await explorer.dayMatches(d);
         if (!Array.isArray(res?.matches)) throw new Error("no matches");
@@ -412,7 +434,19 @@ async function womenMatches(
         );
       }
     }),
-  );
+    ...[...feedDates].map(async (d) => {
+      try {
+        const res = await explorer.scores(d);
+        if (!Array.isArray(res?.matches)) throw new Error("no matches");
+        feedByDate.set(d, res.matches);
+      } catch (e) {
+        console.error(
+          `[explorer-xornada] o feed de marcadores do día ${d} non se puido ler, os seus partidos saen sen sinal:`,
+          e,
+        );
+      }
+    }),
+  ]);
 
   const results: PublicMatch[] = [];
 
@@ -420,15 +454,19 @@ async function womenMatches(
     const competitionName = meta?.name || meta?.officialName || comp;
     const tier = (meta?.tier ?? 1) as 1 | 2 | 3 | 4 | 5;
 
+    const feed = readsFeed(comp);
+    const source = feed ? feedByDate : rowsByDate;
     for (const m of roundMatches) {
       const precision = kickoffPrecision(m);
       // SPEC-086 CA-1: a day that cannot be read leaves its matches out; a
-      // round match needs both of its days (SPEC-091 CA-5).
+      // round match needs both of its days (SPEC-091 CA-5). SPEC-098 CA-5: a
+      // day of the feed that cannot be read never says live nor finished.
       const days = rowDays(m, nowIso);
-      if (days.some((d) => !rowsByDate.has(d))) continue;
+      const unread = days.some((d) => !source.has(d));
+      if (unread && !feed) continue;
       const rowDay = new Map<ExplorerRow, string>();
       for (const d of days)
-        for (const r of rowsByDate.get(d) ?? []) rowDay.set(r, d);
+        for (const r of source.get(d) ?? []) rowDay.set(r, d);
       const rows = [...rowDay.keys()];
 
       // Identity of SPEC-070 without alias: the competition of the row is
@@ -460,7 +498,8 @@ async function womenMatches(
         );
         continue;
       }
-      const dayMatch = pairing.kind === "paired" ? pairing.row : null;
+      const dayMatch =
+        pairing.kind === "paired" && !unread ? pairing.row : null;
       // A match without a confirmed hour (date or round) has no real
       // kickoff: its live window runs from the hour of the row, on the day of
       // the row (SPEC-091 CA-5/CA-6, V-1); with no reliable hour, the row's
@@ -469,8 +508,16 @@ async function womenMatches(
         precision !== "exact" && dayMatch !== null
           ? (liveKickoff(rowDay.get(dayMatch), dayMatch) ?? m.kickoff)
           : m.kickoff;
-      const view = viewOf(dayMatch, precision, m.kickoff, stateKickoff, nowIso);
+      const view = unread
+        ? unreadFeedView(precision, m.kickoff, nowIso)
+        : viewOf(dayMatch, precision, m.kickoff, stateKickoff, nowIso);
       if (view === null) continue;
+      // SPEC-098 CA-6: a live row of the feed not seen for FEED_STALE_MS.
+      const stale =
+        feed &&
+        view.state.status === "live" &&
+        view.at !== null &&
+        Date.parse(nowIso) - Date.parse(view.at) >= FEED_STALE_MS;
 
       const homeNames = resolveTeamNames(m.home, teamsMap.get(m.home));
       const awayNames = resolveTeamNames(m.away, teamsMap.get(m.away));
@@ -488,7 +535,10 @@ async function womenMatches(
         ...(precision === "exact" ? {} : { kickoffPrecision: precision }),
         home: { name: homeNames.name, shortName: homeNames.shortName },
         away: { name: awayNames.name, shortName: awayNames.shortName },
-        qualifier: "confirmado" as const,
+        qualifier:
+          view.senSinal === true || stale
+            ? ("sen_sinal" as const)
+            : ("confirmado" as const),
         // SPEC-086 CA-6: the clocks are the row's, never the render's.
         version: view.at === null ? 0 : 1,
         observedAt: view.at,
@@ -519,6 +569,7 @@ async function womenMatches(
 type View = {
   state: MatchState;
   at: string | null;
+  senSinal?: boolean;
 };
 
 const SCHEDULED: View = {
@@ -544,6 +595,20 @@ function stillScheduled(
     );
   }
   return toMadridDate(nowIso) <= toMadridDate(kickoff);
+}
+
+// SPEC-098 CA-5: a match whose day of the feed cannot be read. Scheduled
+// while stillScheduled; then scheduled sen_sinal until the end of the Madrid
+// day of its kickoff; then it does not come out. Never live nor finished.
+function unreadFeedView(
+  precision: KickoffPrecision,
+  kickoff: string,
+  nowIso: string,
+): View | null {
+  if (stillScheduled(precision, kickoff, nowIso)) return SCHEDULED;
+  if (toMadridDate(nowIso) <= toMadridDate(kickoff))
+    return { ...SCHEDULED, senSinal: true };
+  return null;
 }
 
 // The Madrid days whose export rows a calendar match is paired against: its

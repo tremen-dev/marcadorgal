@@ -60,6 +60,12 @@ function explorerOf(
       exportedAt: `${date}T00:00:00Z`,
       matches: date === D ? rows : [],
     }),
+    // SPEC-098: Liga F reads the score feed; the same rows by date.
+    scores: async (date) => ({
+      date,
+      exportedAt: `${date}T00:00:00Z`,
+      matches: date === D ? rows : [],
+    }),
   };
 }
 

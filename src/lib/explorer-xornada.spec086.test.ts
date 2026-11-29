@@ -78,6 +78,12 @@ function explorerOf(
         days[date] ??
         (async () => ({ date, exportedAt: `${date}T00:00:00Z`, matches: [] }))
       )(),
+    // SPEC-098: Liga F reads the score feed; the same rows by date.
+    scores: (date) =>
+      (
+        days[date] ??
+        (async () => ({ date, exportedAt: `${date}T00:00:00Z`, matches: [] }))
+      )(),
   };
 }
 
@@ -101,7 +107,10 @@ const one = (extra: Partial<Row>) =>
   });
 
 // SPEC-088 refines "no row -> scheduled": only until its term (CA-2/CA-3).
-describe("SPEC-086 CA-1 an unreadable day is never scheduled", () => {
+// SPEC-098 CA-5 refines it for liga-f: an unreadable day of the score feed
+// says scheduled (sen_sinal past the term) until the end of its Madrid day,
+// never live nor finished; here that day has ended, so nothing of D1.
+describe("SPEC-086 CA-1 an unreadable day is never live nor finished", () => {
   const fixtures = [
     fixture("depor-abanca", "valencia-cf", KO1, "d1-depor"),
     fixture("eibar-femenino", "granada-femenino", KO1, "d1-eibar"),
