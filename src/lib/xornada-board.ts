@@ -37,6 +37,8 @@ function oncePerDay(explorer: BoardExplorer): BoardExplorer {
   const days = new Map<string, ReturnType<BoardExplorer["dayMatches"]>>();
   return {
     calendar: explorer.calendar,
+    // SPEC-098: only the women read the score feed; nothing to share.
+    scores: explorer.scores,
     dayMatches: (date) => {
       let day = days.get(date);
       if (day === undefined) {
@@ -130,4 +132,5 @@ const renderCalendar = cachedCalendar(client.calendar, nowInstant);
 export const renderExplorer = (): BoardExplorer => ({
   calendar: renderCalendar,
   dayMatches: client.dayMatches,
+  scores: client.scores,
 });

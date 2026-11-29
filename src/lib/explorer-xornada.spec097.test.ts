@@ -339,6 +339,8 @@ describe("SPEC-097 CA-6 the served xornada", () => {
           matches: rows[date] ?? [],
         };
       },
+      // SPEC-098: Liga F reads the score feed; the same rows and the same log.
+      scores: (date) => explorer.dayMatches(date),
     };
     return { explorer, asked };
   }

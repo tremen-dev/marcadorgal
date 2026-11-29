@@ -79,6 +79,21 @@ export type DayMatchesResponse = {
   }>;
 };
 
+// SPEC-098 CA-1: the score feed of explorer (GET /api/export/scores, ADR-039
+// §3), apart from the day export. Each row has the semantics of a row of
+// DayMatchesResponse; externalId and round are those of the official
+// calendar of explorer. Read as untrusted: validated before use.
+export type ScoresResponse = {
+  date: string;
+  exportedAt: string;
+  matches: Array<
+    DayMatchesResponse["matches"][number] & {
+      externalId?: string;
+      round?: number;
+    }
+  >;
+};
+
 export type StandingsResponse = {
   competition: string;
   season: string;
@@ -189,6 +204,20 @@ export async function getDayMatches(
 ): Promise<DayMatchesResponse> {
   return fetchExplorer<DayMatchesResponse>(
     "/api/export/matches",
+    { date },
+    customFetch,
+    options,
+  );
+}
+
+// SPEC-098 CA-1: the rows of the score feed of a Madrid date.
+export async function getScores(
+  date: string,
+  customFetch?: typeof fetch,
+  options?: ExplorerRequestOptions,
+): Promise<ScoresResponse> {
+  return fetchExplorer<ScoresResponse>(
+    "/api/export/scores",
     { date },
     customFetch,
     options,
