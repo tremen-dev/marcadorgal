@@ -15,6 +15,7 @@
       "!src/sources/rfef/fixtures/*.html",
       "!src/sources/rfef/fixtures/export/*.json",
       "!src/social/buffer/fixtures/*.json",
+      "!src/lib/fixtures/*.json",
       "!e2e/fixtures/vercel-insights-script.js"
     ]
   },
