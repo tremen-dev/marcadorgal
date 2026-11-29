@@ -28,9 +28,16 @@ export type OfficialCalendarResponse = {
     // SPEC-091 CA-3: absent means true; false means kickoff is the nominal
     // date at 00:00Z and only orders (kickoff-precision.ts).
     dateConfirmed?: boolean;
+    // SPEC-099 CA-1: the final result of a closed match (explorer E-2), both
+    // or neither, integers >= 0. Anything else is read as no result
+    // (calendarResult), never as an error.
+    homeScore?: number;
+    awayScore?: number;
   }>;
   ignoredRounds: Record<string, unknown>;
 };
+
+export { calendarResult } from "./calendar-result.ts";
 
 export type DayMatchesResponse = {
   date: string;
