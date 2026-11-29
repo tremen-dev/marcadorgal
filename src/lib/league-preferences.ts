@@ -102,3 +102,14 @@ export function applyVisibleCompetitionsToDom(
     }
   }
 }
+
+// SPEC-096 CA-1: applies the stored preference again to the sections under
+// `root`, so one React mounted after load (a league entering live) is marked
+// too. With nothing stored (or storage blocked) it touches nothing: it never
+// unhides what an unsaved LEAGUES_PREFERENCE_EVENT has just set.
+export function reapplyStoredVisibleCompetitions(
+  root: Document | HTMLElement = document,
+): void {
+  const stored = getStoredVisibleCompetitions();
+  if (stored) applyVisibleCompetitionsToDom(stored, root);
+}

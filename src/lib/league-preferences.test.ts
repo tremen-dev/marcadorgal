@@ -11,6 +11,7 @@ import {
   KNOWN_COMPETITIONS,
   LEAGUES_PREFERENCES_KEY,
   PRESET_IDS,
+  reapplyStoredVisibleCompetitions,
   saveStoredVisibleCompetitions,
 } from "./league-preferences";
 
@@ -176,5 +177,92 @@ describe("SPEC-057 league-preferences", () => {
       "data-user-hidden",
       "true",
     );
+  });
+  // SPEC-096 CA-1: on every repaint the stored preference is applied again,
+  // so a section React mounts new (a league that enters live) is marked too.
+  describe("SPEC-096 CA-1 reapplyStoredVisibleCompetitions", () => {
+    const section = (
+      competition: string,
+      attrs: Record<string, string> = {},
+    ) => {
+      const a = { ...attrs };
+      return {
+        dataset: { competition },
+        attrs: a,
+        getAttribute: (k: string) => a[k] ?? null,
+        setAttribute: vi.fn((k: string, v: string) => {
+          a[k] = v;
+        }),
+        removeAttribute: vi.fn((k: string) => {
+          delete a[k];
+        }),
+      };
+    };
+    const rootOf = (sections: ReturnType<typeof section>[]) =>
+      ({ querySelectorAll: vi.fn(() => sections) }) as unknown as HTMLElement;
+
+    it("marks a section mounted without the mark whose id is not in the preference", () => {
+      mockStorage[LEAGUES_PREFERENCES_KEY] = JSON.stringify([
+        "primera-division",
+      ]);
+      const ligaF = section("liga-f");
+      const primera = section("primera-division");
+      reapplyStoredVisibleCompetitions(rootOf([primera, ligaF]));
+      expect(ligaF.attrs["data-user-hidden"]).toBe("true");
+      expect(primera.attrs["data-user-hidden"]).toBeUndefined();
+    });
+
+    it("keeps an already marked section hidden (CA-4)", () => {
+      mockStorage[LEAGUES_PREFERENCES_KEY] = JSON.stringify([
+        "primera-division",
+      ]);
+      const ligaF = section("liga-f", { "data-user-hidden": "true" });
+      reapplyStoredVisibleCompetitions(rootOf([ligaF]));
+      expect(ligaF.attrs["data-user-hidden"]).toBe("true");
+    });
+
+    it("with no stored preference it touches nothing", () => {
+      const ligaF = section("liga-f", { "data-user-hidden": "true" });
+      const root = rootOf([ligaF]);
+      for (const raw of [undefined, "invalid json", "[]"]) {
+        if (raw === undefined) delete mockStorage[LEAGUES_PREFERENCES_KEY];
+        else mockStorage[LEAGUES_PREFERENCES_KEY] = raw;
+        reapplyStoredVisibleCompetitions(root);
+      }
+      expect(ligaF.removeAttribute).not.toHaveBeenCalled();
+      expect(ligaF.setAttribute).not.toHaveBeenCalled();
+      expect(ligaF.attrs["data-user-hidden"]).toBe("true");
+    });
+
+    it("with storage blocked it touches nothing and does not throw", () => {
+      const blocked = { dispatchEvent: vi.fn() };
+      Object.defineProperty(blocked, "localStorage", {
+        get() {
+          throw new DOMException("blocked", "SecurityError");
+        },
+      });
+      vi.stubGlobal("window", blocked);
+      const ligaF = section("liga-f", { "data-user-hidden": "true" });
+      expect(() =>
+        reapplyStoredVisibleCompetitions(rootOf([ligaF])),
+      ).not.toThrow();
+      expect(ligaF.removeAttribute).not.toHaveBeenCalled();
+    });
+  });
+
+  // SPEC-096 CA-1 (H-1): XornadaFilters reapplies it inside the same `set`,
+  // before deciding sections, counts and the empty state.
+  it("SPEC-096 CA-1 XornadaFilters reapplies the preference in set, before apply", () => {
+    const src = readFileSync(
+      "src/components/xornada/XornadaFilters.tsx",
+      "utf8",
+    );
+    const set = src.slice(
+      src.indexOf("const set = ("),
+      src.indexOf("const fromHash"),
+    );
+    const reapply = set.indexOf("reapplyStoredVisibleCompetitions(root)");
+    expect(reapply).toBeGreaterThan(-1);
+    expect(reapply).toBeLessThan(set.indexOf("apply(root, state)"));
   });
 });
