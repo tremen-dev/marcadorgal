@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import {
   applyVisibleCompetitionsToDom,
-  getStoredVisibleCompetitions,
   LEAGUES_PREFERENCE_EVENT,
+  reapplyStoredVisibleCompetitions,
 } from "@/lib/league-preferences";
 import {
   competitionCounts,
@@ -166,6 +166,10 @@ export function XornadaFilters() {
     let state: XornadaState = EMPTY_STATE;
     const set = (next: XornadaState) => {
       state = next;
+      // SPEC-096 CA-1 (H-1): the stored leagues go on the sections first, on
+      // every repaint too, so a section mounted live is marked before rows,
+      // sections, counts and the empty state are decided.
+      reapplyStoredVisibleCompetitions(root);
       apply(root, state);
       // SPEC-082 CA-5: the filters button counts the status pill.
       document.dispatchEvent(
@@ -174,16 +178,14 @@ export function XornadaFilters() {
     };
     const fromHash = () => set(parseFragment(window.location.hash, days()));
     // SPEC-083 CA-4: the leagues are on the sections before the empty state
-    // is decided, whichever component's effect runs first: on load (the
-    // stored preference) and on every change (the event's list).
+    // is decided, whichever component's effect runs first: on load and on
+    // every repaint (the stored preference, in `set`) and on every change
+    // (the event's list).
     const onLeagues = (event: Event) => {
       const ids = (event as CustomEvent<readonly string[]>).detail;
       if (Array.isArray(ids)) applyVisibleCompetitionsToDom(ids, root);
       fromHash();
     };
-    const stored = getStoredVisibleCompetitions();
-    if (stored) applyVisibleCompetitionsToDom(stored, root);
-
     const onClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
