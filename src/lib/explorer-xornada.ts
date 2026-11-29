@@ -1,3 +1,4 @@
+import { median } from "../calendar/current-round.ts";
 import { nowInstant } from "../clock.ts";
 import { getGalicianClub } from "../model/clubs.ts";
 import {
@@ -168,34 +169,136 @@ export function resolveTeamNames(
   return { name, shortName: name };
 }
 
-export function findActiveRound(
-  calendar: OfficialCalendarResponse,
-  nowIso: string,
-): number {
-  const nowMs = new Date(nowIso).getTime();
-  const oneDayMs = 24 * 60 * 60 * 1000;
-  const byRound = new Map<number, Array<{ kickoff: string }>>();
+type CalendarMatch = OfficialCalendarResponse["matches"][number];
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// SPEC-097 H-1: a match more than this many days from the median day of its
+// round is loose (a postponed or moved match), not of its core.
+const CORE_DAYS = 3;
+
+// SPEC-097: the Madrid day of an instant as a day count, so days subtract.
+// The nominal day of a `date` or `round` kickoff is its 00:00Z date in Madrid.
+function dayNumber(isoInstant: string): number {
+  return Date.parse(`${toMadridDate(isoInstant)}T00:00:00Z`) / DAY_MS;
+}
+
+type RoundSpan = {
+  round: number;
+  // The first and last day of the core ([a_R, b_R]).
+  start: number;
+  end: number;
+  core: CalendarMatch[];
+};
+
+type Spans = {
+  spans: RoundSpan[];
+  // The day of every match whose kickoff is an instant.
+  days: Map<CalendarMatch, number>;
+};
+
+// The core and span of every round (SPEC-097): the matches within CORE_DAYS
+// of the median day of its kickoffs (SPEC-020 H-1, in Madrid days). A match
+// whose kickoff is not an instant stays in the core of its round, so
+// PublicMatch rejects it with its warn (SPEC-086 CA-5); a round with no core
+// has no span and is never active. Kept per calendar object: the Madrid day
+// of an instant is costly (Intl) and a calendar response is never mutated.
+const spansOf = new WeakMap<OfficialCalendarResponse, Spans>();
+
+function roundSpans(calendar: OfficialCalendarResponse): Spans {
+  const known = spansOf.get(calendar);
+  if (known !== undefined) return known;
+  const days = new Map<CalendarMatch, number>();
+  const byRound = new Map<number, CalendarMatch[]>();
   for (const m of calendar.matches) {
+    if (Instant.safeParse(m.kickoff).success) days.set(m, dayNumber(m.kickoff));
     const list = byRound.get(m.round) ?? [];
     list.push(m);
     byRound.set(m.round, list);
   }
-
-  const rounds = [...byRound.keys()].sort((a, b) => a - b);
-  // Find first round having at least one match playing now or in the near future
-  for (const round of rounds) {
-    const matches = byRound.get(round) ?? [];
-    const hasUpcoming = matches.some(
-      (m) => new Date(m.kickoff).getTime() >= nowMs - oneDayMs,
+  const spans: RoundSpan[] = [];
+  for (const [round, matches] of byRound) {
+    const timed = matches.filter((m) => days.has(m));
+    if (timed.length === 0) continue;
+    const mid = dayNumber(
+      new Date(median(timed.map((m) => Date.parse(m.kickoff)))).toISOString(),
     );
-    if (hasUpcoming) {
-      return round;
-    }
+    const inCore = timed.filter(
+      (m) => Math.abs((days.get(m) as number) - mid) <= CORE_DAYS,
+    );
+    if (inCore.length === 0) continue;
+    const coreDays = inCore.map((m) => days.get(m) as number);
+    spans.push({
+      round,
+      start: Math.min(...coreDays),
+      end: Math.max(...coreDays),
+      core: [...inCore, ...matches.filter((m) => !days.has(m))],
+    });
   }
+  const result = { spans: spans.sort((x, y) => x.round - y.round), days };
+  spansOf.set(calendar, result);
+  return result;
+}
 
-  // Fallback to highest round or 1
-  return rounds[rounds.length - 1] ?? 1;
+// SPEC-097 CA-2: the active rounds (𝒜), ascending. Those in course (from the
+// first day of the core to the end of the day after its last, H-2); with
+// none, the next one to start (lower round on a tie); with none, the one that
+// ended last (end of the season).
+function activeSpans(spans: RoundSpan[], today: number): RoundSpan[] {
+  const inCourse = spans.filter((s) => s.start <= today && today <= s.end + 1);
+  if (inCourse.length > 0) return inCourse;
+  let next: RoundSpan | undefined;
+  for (const s of spans)
+    if (s.start > today && (next === undefined || s.start < next.start))
+      next = s;
+  if (next !== undefined) return [next];
+  let last: RoundSpan | undefined;
+  for (const s of spans) if (last === undefined || s.end >= last.end) last = s;
+  return last === undefined ? [] : [last];
+}
+
+export function findActiveRounds(
+  calendar: OfficialCalendarResponse,
+  nowIso: string,
+): number[] {
+  return activeSpans(roundSpans(calendar).spans, dayNumber(nowIso)).map(
+    (s) => s.round,
+  );
+}
+
+// SPEC-097 CA-2: the matches of the xornada, in calendar order. The cores of
+// the active rounds and the loose matches of any round whose day falls in the
+// window W, from the first day of the active cores (or today) to the last one
+// (or today).
+export function selectXornadaMatches(
+  calendar: OfficialCalendarResponse,
+  nowIso: string,
+): CalendarMatch[] {
+  const today = dayNumber(nowIso);
+  const { spans, days } = roundSpans(calendar);
+  const active = activeSpans(spans, today);
+  const from = Math.min(today, ...active.map((s) => s.start));
+  const to = Math.max(today, ...active.map((s) => s.end));
+  const activeCore = new Set(active.flatMap((s) => s.core));
+  const anyCore = new Set(spans.flatMap((s) => s.core));
+  return calendar.matches.filter((m) => {
+    if (activeCore.has(m)) return true;
+    const day = days.get(m);
+    if (anyCore.has(m) || day === undefined) return false;
+    return from <= day && day <= to;
+  });
+}
+
+// The lowest active round (SPEC-097 CA-2); the highest round or 1 when no
+// round has a core.
+export function findActiveRound(
+  calendar: OfficialCalendarResponse,
+  nowIso: string,
+): number {
+  const active = findActiveRounds(calendar, nowIso);
+  if (active.length > 0) return active[0] as number;
+  const rounds = calendar.matches.map((m) => m.round);
+  return rounds.length > 0 ? Math.max(...rounds) : 1;
 }
 
 // The two Explorer reads of the women xornada (SPEC-085 CA-2): injected by
@@ -266,8 +369,8 @@ async function womenMatches(
       continue;
     }
     const { comp, cal } = res.value;
-    const round = findActiveRound(cal, nowIso);
-    const roundMatches = cal.matches.filter((m) => m.round === round);
+    // SPEC-097: the active rounds and the loose matches of their window.
+    const roundMatches = selectXornadaMatches(cal, nowIso);
     if (roundMatches.length === 0) continue;
 
     for (const m of roundMatches) {
