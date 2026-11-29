@@ -2,11 +2,13 @@
 id: SPEC-097
 tipo: spec
 epica: EPIC-FIX
-estado: aprobada
+estado: en-revision
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-29, por: sdd-arquitecto}
   - {estado: aprobada, fecha: 2026-11-29, por: Alberto Fojo}
+  - {estado: en-progreso, fecha: 2026-11-29, por: sdd-implementador}
+  - {estado: en-revision, fecha: 2026-11-29, por: sdd-implementador}
 ---
 # SPEC-097 — Un partido aplazado no retiene a una competición femenina en una xornada pasada
 
