@@ -1,10 +1,12 @@
 ---
 id: ADR-040
 tipo: adr
-estado: borrador
+estado: aprobada
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
-  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado con las decisiones del titular: actor_id en la fila, sin Realtime, H-1 y H-2 como supuesto aceptado"}
+  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado con las decisiones del titular: actor_id en la fila}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
+aprobada-por: Alberto Fojo
 ---
 # ADR-040: Goleadores por fuente: observaciones de gol append-only y lista publicada por prioridad
 

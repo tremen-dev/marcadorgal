@@ -2,11 +2,12 @@
 id: SPEC-104
 tipo: spec
 epica: EPIC-005
-estado: borrador
-aprobada-por:
+estado: aprobada
+aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: autorización de SPEC-105"}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
 ---
 # SPEC-104 — Alertas del motor visibles y cerrables en el panel
 

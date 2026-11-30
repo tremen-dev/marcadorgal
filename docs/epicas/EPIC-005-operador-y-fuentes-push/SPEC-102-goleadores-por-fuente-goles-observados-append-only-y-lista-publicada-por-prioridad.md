@@ -2,11 +2,12 @@
 id: SPEC-102
 tipo: spec
 epica: EPIC-005
-estado: borrador
-aprobada-por:
+estado: aprobada
+aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
-  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: actor_id (ADR-040 §6), sin Realtime"}
+  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: actor_id (ADR-040 §6)}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
 ---
 # SPEC-102 — Goleadores por fuente: goles observados append-only y lista publicada por prioridad
 

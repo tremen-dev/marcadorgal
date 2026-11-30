@@ -2,11 +2,12 @@
 id: SPEC-100
 tipo: spec
 epica: EPIC-005
-estado: borrador
-aprobada-por:
+estado: aprobada
+aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
-  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: H-1 = sí, varios operadores (CA-9)"}
+  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: H-1 = sí}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
 ---
 # SPEC-100 — Lo que pone el operador solo lo cambia el operador hasta que una fuente lo alcanza
 

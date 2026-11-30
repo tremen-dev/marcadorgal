@@ -2,11 +2,12 @@
 id: SPEC-101
 tipo: spec
 epica: EPIC-005
-estado: borrador
-aprobada-por:
+estado: aprobada
+aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: varios operadores (autorización por SPEC-105) y actor_id en la Observation"}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
 ---
 # SPEC-101 — Fuente push operator: cada gesto con autor y crudo antes de la Observation
 
