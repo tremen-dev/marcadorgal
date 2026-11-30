@@ -63,6 +63,7 @@ describe("SPEC-050 CA-2 homeMetadata", () => {
       description:
         "Resultados galegos en directo de 1ª, 2ª, 1ª RFEF, 2ª RFEF e 3ª RFEF",
       images: ["/og.png"],
+      site: "@marcadorgal",
     });
   });
 
@@ -77,5 +78,20 @@ describe("SPEC-050 CA-2 homeMetadata", () => {
     );
     expect(meta.openGraph?.url).toBe("/es");
     expect(meta.openGraph?.locale).toBe("es_ES");
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "marcador.gal · Todo el fútbol gallego en una pantalla",
+      description:
+        "Resultados gallegos en directo de 1ª, 2ª, 1ª RFEF, 2ª RFEF y 3ª RFEF",
+      images: ["/og.png"],
+      site: "@marcadorgal",
+    });
   });
+});
+
+describe("SPEC-109 CA-8 twitter:site", () => {
+  for (const locale of ["gl", "es"] as const)
+    it(`${locale}: siteMetadata carries only the site handle`, () => {
+      expect(siteMetadata(locale).twitter).toEqual({ site: "@marcadorgal" });
+    });
 });
