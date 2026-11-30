@@ -2,7 +2,7 @@
 id: SPEC-106
 tipo: spec
 epica: EPIC-FIX
-estado: en-revision
+estado: hecho
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
@@ -11,6 +11,7 @@ historial:
   - {estado: en-revision, fecha: 2026-11-30, por: sdd-implementador}
   - {estado: en-progreso, fecha: 2026-11-30, por: sdd-verificador}
   - {estado: en-revision, fecha: 2026-11-30, por: sdd-implementador}
+  - {estado: hecho, fecha: 2026-11-30, por: sdd-verificador}
 ---
 # SPEC-106 — Tercera con fecha y hora reales antes de la jornada y recuperación de los partidos perdidos
 
