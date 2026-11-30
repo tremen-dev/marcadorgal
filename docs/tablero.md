@@ -1,7 +1,7 @@
 <!-- GENERADO por tremen-sdd (scripts/tablero.mjs). NO EDITAR A MANO. -->
 # Tablero
 
-Actualizado: 2026-11-29
+Actualizado: 2026-11-30
 
 ## EPIC-001 — cimientos (hecho)
 
