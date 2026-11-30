@@ -98,12 +98,17 @@ tipo: roadmap
   (ADR-033). Faltan el informe y el pico, que dependen de G-2 de ADR-033, y
   la prueba de carga.
 
-## Después (comprometido, sin empezar)
-
-- **EPIC-005 — Operador y fuentes push.** Panel mínimo con Auth, webhook
-  genérico. *Renumerada el 2026-10-10*: la segunda fuente automática salió
-  a EPIC-004 (fuente RFEF). Cierra cuando el operador
-  corrige un marcador desde el móvil y el público lo ve en menos de 10 s.
+- **EPIC-005 — Operador y fuentes push.** *(Aprobada; sube a «Ahora» por
+  decisión del titular el 2026-11-30.)* El titular corrige marcador, estado y
+  goleador desde el móvil como fuente `operator`, con crudo y Auth; nunca
+  edita una Decision. Cierra cuando una jornada real medida no lleva ninguna
+  corrección por SQL y el público ve la del panel en menos de 10 s.
+  Infraestructura de EPIC-010. El webhook genérico queda fuera: no hay
+  tercero que empuje datos.
+  *Por qué ahora:* lo que queda en «Ahora» son mediciones de campo, que no
+  compiten por implementación; las incidencias medidas (2-1 fantasma del
+  Albacete–Tenerife, finales sin cerrar) se corrigen hoy a mano en la base,
+  y eso toca la métrica de cobertura.
   *Entrada de la jornada medida (2026-09-29):* **R-SPEC-009-3** — la fuente
   no dio en directo 4 de 9 partidos de Tercera; la cobertura se degrada con la
   categoría. Operador o segunda fuente son las dos salidas: es el argumento
@@ -115,6 +120,22 @@ tipo: roadmap
   jornada; Primera RFEF y Segunda, ninguno. ADR-013 / SPEC-018 traen el
   resultado final sin operador; el directo sigue necesitando operador o
   segunda fuente.
+
+## Después (comprometido, sin empezar)
+
+- **EPIC-010 — Colaboradores: marcador y goleadores a mano.** *(Aprobada por el titular,
+  2026-11-30.)* Personas invitadas por el titular (oyente de radio,
+  responsable de equipo) apuntan marcador y goleadores en Tercera y Segunda
+  RFEF G1 como fuente `contributor` por debajo de la federación: siempre
+  `provisional`, nunca tuitea. Cierra cuando, en una jornada real, al menos
+  2 partidos sin directo de la fuente tienen marcador y goleadores de
+  colaborador, contrastados con el acta y sin un solo falso `confirmado`.
+  *Por qué en «Después»:* depende de EPIC-005 y no desbloquea por sí sola
+  una métrica norte (el final ya llega sin operador, ADR-013). Piloto con
+  1–2 colaboradores con nombre. **Ninguna spec antes del spike** sobre qué
+  observa la rfef en los partidos sin directo: si emite `scheduled`, el
+  colaborador pierde por RN-01 y la épica se reduce a goleadores y finales,
+  o se aparca si EPIC-005 ya lo cubre.
 
 - **EPIC-006 — Modelo de ingresos: patrocinio.** *(Aprobada por el titular el
   2026-10-18; SPEC-037, el estudio, hecha ese día. Lo que se pinta vive en
