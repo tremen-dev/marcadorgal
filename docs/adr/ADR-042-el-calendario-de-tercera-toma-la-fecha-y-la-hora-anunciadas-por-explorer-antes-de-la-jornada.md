@@ -1,9 +1,11 @@
 ---
 id: ADR-042
 tipo: adr
-estado: borrador
+estado: aprobada
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
+aprobada-por: Alberto Fojo
 ---
 # ADR-042: El calendario de Tercera toma la fecha y la hora anunciadas por explorer antes de la jornada
 
