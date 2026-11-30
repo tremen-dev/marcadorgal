@@ -124,6 +124,7 @@ Actualizado: 2026-11-30
 | SPEC-092 — la-semana-siguiente-a-la-portada-es-alcanzable-cuando-la-portada-mezcla-semanas | hecho | 2026-11-17 (sdd-verificador) |
 | SPEC-096 — una-competicion-que-entra-con-una-actualizacion-en-vivo-respeta-las-ligas-elegidas | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-097 — un-partido-aplazado-no-retiene-a-una-competicion-femenina-en-una-xornada-pasada | en-revision | 2026-11-29 (sdd-implementador) |
+| SPEC-106 — tercera-con-fecha-y-hora-reales-antes-de-la-jornada-y-recuperacion-de-los-partidos-perdidos | hecho | 2026-11-30 (sdd-verificador) |
 
 ## EPIC-MANT — mantenimiento (borrador)
 
@@ -198,9 +199,10 @@ Actualizado: 2026-11-30
 | ADR-037 | aprobada | funciones-de-vercel-en-dub1-junto-a-la-base | 2026-11-12 (Alberto Fojo) |
 | ADR-038 | borrador | speed-insights-para-medir-la-carga-real-sin-cookie | 2026-11-11 (sdd-arquitecto) |
 | ADR-039 | aprobada | el-femenino-se-publica-desde-explorer-sin-pasar-por-el-motor-excepcion-temporal-a-d-5 | 2026-11-29 (Alberto Fojo) |
+| ADR-042 | aprobada | el-calendario-de-tercera-toma-la-fecha-y-la-hora-anunciadas-por-explorer-antes-de-la-jornada | 2026-11-30 (Alberto Fojo) |
 
 ## Resumen
 
-- hecho: 90
+- hecho: 91
 - en-revision: 6
 - borrador: 1
