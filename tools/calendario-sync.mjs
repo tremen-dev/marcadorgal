@@ -6,6 +6,9 @@
 // It also corrects the kickoff of the matches already played with the export
 // of matches of explorer (SPEC-071, ADR-031): every competition, Tercera
 // included, kickoffs in [now - 8 d, now), and from --reales-desde on demand.
+// And the kickoff of the declared matches still to be played (Tercera) with
+// the hour explorer announces, kickoffs in [now, now + 8 d) (SPEC-106,
+// ADR-042).
 //
 // Usage: npm run calendario:sync -- <season> [competition_id...] [--dry-run] [--reales-desde YYYY-MM-DD]
 // Runs on Node's native type stripping: no tsx, no build step.
@@ -15,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { COMPETITIONS, IMPORTERS } from "../src/calendar/importers.ts";
 import { matchId } from "../src/calendar/match-id.ts";
 import { validateAliases, validateCalendar } from "../src/calendar/schema.ts";
+import { announcedKickoffDays, announcedKickoffs } from "../src/calendar/announced-kickoffs.ts";
 import { realKickoffDays, realKickoffs } from "../src/calendar/real-kickoffs.ts";
 import { autoAplicable, countUrgent, formatSyncDiff, syncCalendar } from "../src/calendar/sync.ts";
 import { getDayMatches } from "../src/lib/explorer-client.ts";
@@ -27,7 +31,11 @@ try {
 }
 
 const USER_AGENT = "marcador.gal (calendario; https://marcador.gal)";
-const root = fileURLToPath(new URL("..", import.meta.url));
+// The data of the cwd when it has a data/ folder, as the declared importer
+// reads it (src/sources/rfef/calendar.ts); else the repo of this tool.
+const root = existsSync(path.join(process.cwd(), "data"))
+  ? process.cwd()
+  : fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 
@@ -121,6 +129,27 @@ const correctionsOf = async (competitionId, calendar) => {
     );
   return r.corrections;
 };
+// SPEC-106 (ADR-042 §2, §3): the announced kickoffs of [now, now + 8 d) of a
+// declared competition, from the same days of the export. A failed day is
+// not a datum (D-9): no announced correction in this competition.
+const announcedOf = async (competitionId, calendar) => {
+  if (!calendar) return [];
+  const rowsByDay = new Map();
+  for (const day of announcedKickoffDays(calendar, now)) {
+    try {
+      rowsByDay.set(day, await exportOf(day));
+    } catch (e) {
+      console.error(`${competitionId}: anunciados: el export de ${day} falló (${e.message}); sin correcciones`);
+      return [];
+    }
+  }
+  const r = announcedKickoffs({ calendar, aliases: aliasesFor("rfef"), now, rowsByDay });
+  for (const u of r.unresolved)
+    console.log(
+      `   anunciados: ${u.reason} ${u.id}${u.candidates.length ? `: ${u.candidates.map((c) => `${c.date} ${c.horaTexto ?? "?"} ${c.home ?? "?"}–${c.away ?? "?"}`).join("; ")}` : ""}`,
+    );
+  return r.corrections;
+};
 const competitions = COMPETITIONS.filter((c) => !requested.length || requested.includes(c.id));
 
 const calendarDir = path.join(root, "data", "calendario", season);
@@ -193,6 +222,7 @@ for (const competition of competitions) {
   const result = syncCalendar({
     current,
     realKickoffs: await correctionsOf(competition.id, current),
+    announcedKickoffs: await announcedOf(competition.id, current),
     aliases: aliasesFor(importer.id),
     imported: importer.parse(raw),
     competition: { id: competition.id, season, name: competition.name, tier: competition.tier },

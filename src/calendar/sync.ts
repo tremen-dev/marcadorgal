@@ -28,6 +28,9 @@ export type SyncInput = {
   // The real kickoffs of matches already played (SPEC-071 CA-6, ADR-031):
   // the only thing that rewrites the past of the calendar.
   realKickoffs?: readonly KickoffCorrection[];
+  // The announced kickoffs of declared matches still to be played (SPEC-106,
+  // ADR-042): the only thing that rewrites the future of a declared calendar.
+  announcedKickoffs?: readonly KickoffCorrection[];
 };
 
 export type SyncDiff = {
@@ -242,8 +245,13 @@ export function syncCalendar(input: SyncInput): SyncResult {
     }
   }
   // A real kickoff is a pure reschedule of the diff (ADR-031 §3); a later
-  // import does not revert it, because isPast keeps the importer out.
-  for (const r of input.realKickoffs ?? []) {
+  // import does not revert it, because isPast keeps the importer out. An
+  // announced one is the same pure reschedule (ADR-042 §3): the declared
+  // importer reads it back from the file it was written to.
+  for (const r of [
+    ...(input.realKickoffs ?? []),
+    ...(input.announcedKickoffs ?? []),
+  ]) {
     const existing = matches.get(r.id);
     if (!existing || Date.parse(existing.kickoff) === Date.parse(r.to))
       continue;
