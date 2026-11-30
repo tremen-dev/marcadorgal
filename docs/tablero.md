@@ -76,6 +76,17 @@ Actualizado: 2026-11-30
 | SPEC-054 — resolucion-robusta-equipos-explorer | hecho | 2026-11-07 (sdd-implementador) |
 | SPEC-062 — extraccion-api-football-hacia-explorer | hecho | 2026-11-11 (sdd-verificador) |
 
+## EPIC-005 — operador-y-fuentes-push (aprobada)
+
+| Spec | Estado | Último cambio |
+|---|---|---|
+| SPEC-100 — lo-que-pone-el-operador-solo-lo-cambia-el-operador-hasta-que-una-fuente-lo-alcanza | aprobada | 2026-11-30 (Alberto Fojo) |
+| SPEC-101 — fuente-push-operator-cada-gesto-con-autor-y-crudo-antes-de-la-observation | aprobada | 2026-11-30 (Alberto Fojo) |
+| SPEC-102 — goleadores-por-fuente-goles-observados-append-only-y-lista-publicada-por-prioridad | aprobada | 2026-11-30 (Alberto Fojo) |
+| SPEC-103 — pantalla-movil-de-un-partido-para-el-operador | borrador | 2026-11-30 (sdd-arquitecto) |
+| SPEC-104 — alertas-del-motor-visibles-y-cerrables-en-el-panel | aprobada | 2026-11-30 (Alberto Fojo) |
+| SPEC-105 — cuentas-de-operador-por-invitacion-revocables-y-con-autor-en-cada-gesto | borrador | 2026-11-30 (sdd-arquitecto) |
+
 ## EPIC-006 — patrocinio (aprobada)
 
 | Spec | Estado | Último cambio |
@@ -100,6 +111,11 @@ Actualizado: 2026-11-30
 | Spec | Estado | Último cambio |
 |---|---|---|
 | SPEC-077 — medicion-de-visitas-en-produccion-sin-cookie | hecho | 2026-11-10 (sdd-verificador) |
+
+## EPIC-010 — colaboradores-marcador-y-goleadores-a-mano (bloqueada)
+
+| Spec | Estado | Último cambio |
+|---|---|---|
 
 ## EPIC-FIX (aprobada)
 
@@ -199,10 +215,13 @@ Actualizado: 2026-11-30
 | ADR-037 | aprobada | funciones-de-vercel-en-dub1-junto-a-la-base | 2026-11-12 (Alberto Fojo) |
 | ADR-038 | borrador | speed-insights-para-medir-la-carga-real-sin-cookie | 2026-11-11 (sdd-arquitecto) |
 | ADR-039 | aprobada | el-femenino-se-publica-desde-explorer-sin-pasar-por-el-motor-excepcion-temporal-a-d-5 | 2026-11-29 (Alberto Fojo) |
+| ADR-040 | aprobada | goleadores-por-fuente-observaciones-de-gol-append-only-y-lista-publicada-por-prioridad | 2026-11-30 (Alberto Fojo) |
+| ADR-041 | aprobada | fuente-push-operator-cuentas-por-invitacion-sin-cookies-y-lo-del-operador-fijado-hasta-que-una-fuente-coincida | 2026-11-30 (Alberto Fojo) |
 | ADR-042 | aprobada | el-calendario-de-tercera-toma-la-fecha-y-la-hora-anunciadas-por-explorer-antes-de-la-jornada | 2026-11-30 (Alberto Fojo) |
 
 ## Resumen
 
 - hecho: 91
 - en-revision: 6
-- borrador: 1
+- aprobada: 4
+- borrador: 3
