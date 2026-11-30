@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import type { DayMatchesResponse } from "../lib/explorer-client.ts";
 import type { ExplorerRow } from "../lib/explorer-identity.ts";
 import { AliasFile, CompetitionId } from "../model/index.ts";
+import { rfefCalendar } from "../sources/rfef/calendar.ts";
 import {
   announcedKickoffDays,
   announcedKickoffs,
 } from "./announced-kickoffs.ts";
-import { rfefCalendar } from "../sources/rfef/calendar.ts";
 import type { CalendarFile } from "./schema.ts";
 import { formatSyncDiff, syncCalendar } from "./sync.ts";
 
@@ -167,16 +167,16 @@ describe("SPEC-106 CA-2 it never invents", () => {
     ]);
   });
 
-  it.each([
-    "POSTPONED",
-    "SUSPENDED",
-  ] as const)("the row is %s: not corrected", (estado) => {
-    const r = run({
-      rows: withRow("2026-11-28", LALIN, (row) => ({ ...row, estado })),
-    });
-    expect(correctedIds(r)).not.toContain(LALIN_ID);
-    expect(r.corrections).toHaveLength(8);
-  });
+  it.each(["POSTPONED", "SUSPENDED"] as const)(
+    "the row is %s: not corrected",
+    (estado) => {
+      const r = run({
+        rows: withRow("2026-11-28", LALIN, (row) => ({ ...row, estado })),
+      });
+      expect(correctedIds(r)).not.toContain(LALIN_ID);
+      expect(r.corrections).toHaveLength(8);
+    },
+  );
 
   it("a past kickoff is ADR-031's: nothing", () => {
     // Every declared J13 kickoff (≤ 11-29 17:00Z) is before now.
@@ -232,7 +232,11 @@ describe("SPEC-106 CA-3 idempotent", () => {
   it("the file already corrected with the 9 of CA-1: 0 corrections and 0 lines of diff", async () => {
     const importer = rfefCalendar;
     const asImport = (calendar: CalendarFile) =>
-      importer.parse({ declared: "tercera-rfef-g1", season: "2026-27", calendar });
+      importer.parse({
+        declared: "tercera-rfef-g1",
+        season: "2026-27",
+        calendar,
+      });
     const sync = (calendar: CalendarFile) =>
       syncCalendar({
         current: calendar,

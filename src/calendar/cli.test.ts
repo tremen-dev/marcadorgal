@@ -1,5 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -387,5 +394,147 @@ describe("SPEC-071 calendario:sync corrects the real kickoffs", () => {
     const r = sync({}, "--reales-desde", "ayer");
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/--reales-desde/);
+  });
+});
+
+// SPEC-106 CA-4 (ADR-042 §2, §3): calendario:sync takes the announced kickoff
+// of Tercera for the matches in [now, now + 8 d). The data of the run is a
+// copy of data/ with the declared file of Tercera live on 2026-11-28
+// (cwd/data wins over the repo's, as in the declared importer), the clock is
+// fixed at 2026-11-28T05:00Z (FAKE_NOW) and the export of 11-28 and 11-29 is
+// the real raw of 10:50Z: no request leaves the machine.
+describe("SPEC-106 CA-4 calendario:sync takes the announced kickoff of Tercera", () => {
+  const fake = pathToFileURL(
+    path.join(root, "src/calendar/cli.fake-provider.mjs"),
+  ).href;
+  const NOW = "2026-11-28T05:00:00Z";
+  const fixture = (...parts: string[]) =>
+    readFileSync(path.join(root, ...parts), "utf8");
+  const exportOf = (day: string) =>
+    (
+      JSON.parse(
+        fixture(
+          "src/sources/rfef/fixtures/export",
+          `export-${day}-${day}T1050Z.json`,
+        ),
+      ) as { matches: unknown[] }
+    ).matches;
+  const exportMatches = {
+    "2026-11-28": exportOf("2026-11-28"),
+    "2026-11-29": exportOf("2026-11-29"),
+  };
+  const cwd = mkdtempSync(path.join(tmpdir(), "marcadorgal-spec106-"));
+  for (const dir of ["calendario", "alias"]) {
+    const from = path.join(root, "data", dir, "2026-27");
+    const to = path.join(cwd, "data", dir, "2026-27");
+    mkdirSync(to, { recursive: true });
+    for (const name of readdirSync(from))
+      copyFileSync(path.join(from, name), path.join(to, name));
+  }
+  writeFileSync(
+    path.join(cwd, "data", "calendario", "2026-27", "tercera-rfef-g1.json"),
+    fixture("src/calendar/fixtures/tercera-rfef-g1-2026-27-2026-11-28.json"),
+  );
+  const sync = (env: Record<string, string> = {}) => {
+    const output = path.join(cwd, `github-output-${Math.random()}`);
+    writeFileSync(output, "");
+    const r = spawnSync(
+      process.execPath,
+      [
+        "--import",
+        fake,
+        path.join(root, "tools", "calendario-sync.mjs"),
+        "2026-27",
+        "--dry-run",
+      ],
+      {
+        cwd,
+        env: {
+          ...cleanEnv,
+          RFEF_EXPLORER_TOKEN: "fake",
+          GITHUB_OUTPUT: output,
+          FAKE_NOW: NOW,
+          FAKE_EXPORT_MATCHES: JSON.stringify(exportMatches),
+          ...env,
+        },
+        encoding: "utf8",
+      },
+    );
+    return { ...r, githubOutput: readFileSync(output, "utf8") };
+  };
+  const J13 = (pair: string) => `tercera-rfef-g1-2026-27-j13-${pair}`;
+  const announced = [
+    [J13("antela-montaneros"), "2026-11-29T17:00:00Z", "2026-11-29T15:30:00Z"],
+    [J13("arenteiro-viveiro"), "2026-11-29T17:00:00Z", "2026-11-29T11:00:00Z"],
+    [J13("barco-estradense"), "2026-11-29T17:00:00Z", "2026-11-29T16:15:00Z"],
+    [J13("lalin-boiro"), "2026-11-29T17:00:00Z", "2026-11-28T19:00:00Z"],
+    [
+      J13("pontevedra-b-celtiga"),
+      "2026-11-29T15:00:00Z",
+      "2026-11-28T15:00:00Z",
+    ],
+    [
+      J13("portonovo-villalbes"),
+      "2026-11-29T17:00:00Z",
+      "2026-11-29T16:00:00Z",
+    ],
+    [
+      J13("sarriana-atletico-arteixo"),
+      "2026-11-29T17:00:00Z",
+      "2026-11-29T16:00:00Z",
+    ],
+    [J13("silva-celta-c"), "2026-11-29T17:00:00Z", "2026-11-28T17:00:00Z"],
+    [J13("somozas-alondras"), "2026-11-29T17:00:00Z", "2026-11-28T16:00:00Z"],
+  ];
+  const changeLines = (stdout: string) =>
+    stdout.split("\n").filter((l) => /^ {3}[~+?!]/.test(l));
+  // The diff of one competition: from its == header to the next one.
+  const sectionOf = (stdout: string, competitionId: string) => {
+    const lines = stdout.split("\n");
+    const start = lines.indexOf(`== ${competitionId}`);
+    if (start < 0) return null;
+    const end = lines.findIndex(
+      (l, i) => i > start && /^(==|urgentes:)/.test(l),
+    );
+    return lines.slice(start, end < 0 ? undefined : end).join("\n");
+  };
+  const OTHERS = [
+    "primera-division",
+    "segunda-division",
+    "primera-rfef-g1",
+    "segunda-rfef-g1",
+  ];
+
+  it("the 9 lines ~ <id>: <from> -> <to> with URGENTE, auto=si and exit 0", () => {
+    const r = sync();
+    expect(r.status, r.stderr).toBe(0);
+    expect(changeLines(sectionOf(r.stdout, "tercera-rfef-g1") ?? "")).toEqual(
+      announced.map(
+        ([id, from, to]) => `   ~ ${id}: ${from} -> ${to}  URGENTE`,
+      ),
+    );
+    expect(r.stdout).toMatch(/^auto-aplicable: si$/m);
+    expect(r.githubOutput).toContain("auto=si\n");
+    expect(r.githubOutput).toContain("urgentes=9\n");
+    expect(r.stdout).toContain("(--dry-run: no se ha escrito nada)");
+  });
+
+  it("a day of the export answers 503: its matches stay, exit 0, the other four diffs do not change", () => {
+    const clean = sync();
+    const r = sync({
+      FAKE_EXPORT_STATUS: JSON.stringify({ "2026-11-29": 503 }),
+    });
+    expect(r.status, r.stderr).toBe(0);
+    // A failed day is not a datum (ADR-042 §3): Tercera keeps its declared
+    // kickoffs, those of 11-29 and the rest, and says why.
+    expect(changeLines(sectionOf(r.stdout, "tercera-rfef-g1") ?? "")).toEqual(
+      [],
+    );
+    expect(r.stderr).toMatch(
+      /tercera-rfef-g1: anunciados: el export de 2026-11-29 falló/,
+    );
+    expect(r.githubOutput).toContain("auto=no\n");
+    for (const id of OTHERS)
+      expect(sectionOf(r.stdout, id), id).toBe(sectionOf(clean.stdout, id));
   });
 });
