@@ -98,12 +98,20 @@ tipo: roadmap
   (ADR-033). Faltan el informe y el pico, que dependen de G-2 de ADR-033, y
   la prueba de carga.
 
-## Después (comprometido, sin empezar)
-
-- **EPIC-005 — Operador y fuentes push.** Panel mínimo con Auth, webhook
-  genérico. *Renumerada el 2026-10-10*: la segunda fuente automática salió
-  a EPIC-004 (fuente RFEF). Cierra cuando el operador
-  corrige un marcador desde el móvil y el público lo ve en menos de 10 s.
+- **EPIC-005 — Operador y fuentes push.** *(Aprobada; sube a «Ahora» por
+  decisión del titular el 2026-11-30.)* El titular corrige marcador, estado y
+  goleador desde el móvil como fuente `operator`, con crudo y Auth; nunca
+  edita una Decision. *Enmienda (2026-11-30):* los colaboradores invitados
+  entran como operadores con cuenta propia y el mismo peso (el spike de
+  EPIC-010 mostró que con < 50 la rfef los tapa). Cierra cuando una jornada
+  real medida no lleva ninguna corrección por SQL y una pantalla abierta ve
+  la del panel en menos de 60 s (relajado desde 10 s: sin Realtime).
+  Infraestructura de EPIC-010. El webhook genérico queda fuera: no hay
+  tercero que empuje datos.
+  *Por qué ahora:* lo que queda en «Ahora» son mediciones de campo, que no
+  compiten por implementación; las incidencias medidas (2-1 fantasma del
+  Albacete–Tenerife, finales sin cerrar) se corrigen hoy a mano en la base,
+  y eso toca la métrica de cobertura.
   *Entrada de la jornada medida (2026-09-29):* **R-SPEC-009-3** — la fuente
   no dio en directo 4 de 9 partidos de Tercera; la cobertura se degrada con la
   categoría. Operador o segunda fuente son las dos salidas: es el argumento
@@ -115,6 +123,17 @@ tipo: roadmap
   jornada; Primera RFEF y Segunda, ninguno. ADR-013 / SPEC-018 traen el
   resultado final sin operador; el directo sigue necesitando operador o
   segunda fuente.
+
+## Después (comprometido, sin empezar)
+
+- **EPIC-010 — Colaboradores: marcador y goleadores a mano.** *(Bloqueada
+  por el titular el 2026-11-30.)* Colaboradores con menos peso que la
+  federación. El spike (`docs/investigaciones/2026-11-30-rfef-en-partidos-sin-directo.md`)
+  mostró que con < 50 la rfef los tapa en directo y en el final, y que con
+  > 50 salen `confirmado`. Por ahora colaborador = operador (EPIC-005). Se
+  desbloquea si hace falta limitar peso o alcance. El mismo spike encontró
+  que casi todo el hueco de Tercera es nuestro calendario (horas de relleno,
+  fechas): va a EPIC-FIX.
 
 - **EPIC-006 — Modelo de ingresos: patrocinio.** *(Aprobada por el titular el
   2026-10-18; SPEC-037, el estudio, hecha ese día. Lo que se pinta vive en
