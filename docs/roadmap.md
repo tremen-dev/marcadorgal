@@ -101,8 +101,11 @@ tipo: roadmap
 - **EPIC-005 — Operador y fuentes push.** *(Aprobada; sube a «Ahora» por
   decisión del titular el 2026-11-30.)* El titular corrige marcador, estado y
   goleador desde el móvil como fuente `operator`, con crudo y Auth; nunca
-  edita una Decision. Cierra cuando una jornada real medida no lleva ninguna
-  corrección por SQL y el público ve la del panel en menos de 10 s.
+  edita una Decision. *Enmienda (2026-11-30):* los colaboradores invitados
+  entran como operadores con cuenta propia y el mismo peso (el spike de
+  EPIC-010 mostró que con < 50 la rfef los tapa). Cierra cuando una jornada
+  real medida no lleva ninguna corrección por SQL y una pantalla abierta ve
+  la del panel en menos de 60 s (relajado desde 10 s: sin Realtime).
   Infraestructura de EPIC-010. El webhook genérico queda fuera: no hay
   tercero que empuje datos.
   *Por qué ahora:* lo que queda en «Ahora» son mediciones de campo, que no
@@ -123,19 +126,14 @@ tipo: roadmap
 
 ## Después (comprometido, sin empezar)
 
-- **EPIC-010 — Colaboradores: marcador y goleadores a mano.** *(Aprobada por el titular,
-  2026-11-30.)* Personas invitadas por el titular (oyente de radio,
-  responsable de equipo) apuntan marcador y goleadores en Tercera y Segunda
-  RFEF G1 como fuente `contributor` por debajo de la federación: siempre
-  `provisional`, nunca tuitea. Cierra cuando, en una jornada real, al menos
-  2 partidos sin directo de la fuente tienen marcador y goleadores de
-  colaborador, contrastados con el acta y sin un solo falso `confirmado`.
-  *Por qué en «Después»:* depende de EPIC-005 y no desbloquea por sí sola
-  una métrica norte (el final ya llega sin operador, ADR-013). Piloto con
-  1–2 colaboradores con nombre. **Ninguna spec antes del spike** sobre qué
-  observa la rfef en los partidos sin directo: si emite `scheduled`, el
-  colaborador pierde por RN-01 y la épica se reduce a goleadores y finales,
-  o se aparca si EPIC-005 ya lo cubre.
+- **EPIC-010 — Colaboradores: marcador y goleadores a mano.** *(Bloqueada
+  por el titular el 2026-11-30.)* Colaboradores con menos peso que la
+  federación. El spike (`docs/investigaciones/2026-11-30-rfef-en-partidos-sin-directo.md`)
+  mostró que con < 50 la rfef los tapa en directo y en el final, y que con
+  > 50 salen `confirmado`. Por ahora colaborador = operador (EPIC-005). Se
+  desbloquea si hace falta limitar peso o alcance. El mismo spike encontró
+  que casi todo el hueco de Tercera es nuestro calendario (horas de relleno,
+  fechas): va a EPIC-FIX.
 
 - **EPIC-006 — Modelo de ingresos: patrocinio.** *(Aprobada por el titular el
   2026-10-18; SPEC-037, el estudio, hecha ese día. Lo que se pinta vive en

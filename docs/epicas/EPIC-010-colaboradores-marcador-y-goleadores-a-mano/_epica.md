@@ -1,13 +1,21 @@
 ---
 id: EPIC-010
 tipo: epica
-estado: aprobada
+estado: bloqueada
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-producto}
   - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
+  - {estado: bloqueada, fecha: 2026-11-30, por: Alberto Fojo}
 aprobada-por: Alberto Fojo
 ---
 # EPIC-010 — Colaboradores: marcador y goleadores a mano
+
+> **Bloqueada (titular, 2026-11-30).** El spike
+> (`docs/investigaciones/2026-11-30-rfef-en-partidos-sin-directo.md`)
+> muestra que la rfef tapa a un colaborador con prioridad < 50 y que con
+> > 50 sale `confirmado`. Decisión: por ahora **colaborador = operador**, con
+> cuenta propia en EPIC-005. Esta épica se desbloquea si hace falta limitar
+> el peso o el alcance de los colaboradores.
 
 ## Objetivo
 Cubrir el hueco medido (R-SPEC-009-3): 2–4 de 9 partidos de Tercera RFEF G1
