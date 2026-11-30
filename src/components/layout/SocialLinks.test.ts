@@ -194,3 +194,20 @@ describe("SPEC-109 CA-6 no new client JS", () => {
     expect(importers).toEqual([]);
   });
 });
+
+describe("SPEC-109 CA-7 the design record", () => {
+  it("HERENCIA.md carries the dated entry: shape, tokens and position", () => {
+    const herencia = read("docs/diseno/HERENCIA.md");
+    const entry =
+      herencia
+        .split(/\r?\n(?=- \*\*)/)
+        .find((block) => block.includes("SPEC-109")) ?? "";
+    expect(entry).toMatch(/^- \*\*2026-11-30 \(SPEC-109, solo en código, sin/);
+    expect(entry).toMatch(/sin\s+artboard/);
+    for (const token of ["--fg-muted", "--fg`", "--touch-target", "--marca"])
+      expect(entry).toContain(token);
+    expect(entry).toMatch(/20 px/);
+    expect(entry).toMatch(/fila superior/);
+    expect(entry).toMatch(/justo antes de\s+`gl·es`/);
+  });
+});
