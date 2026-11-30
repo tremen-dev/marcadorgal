@@ -7,6 +7,7 @@ aprobada-por:
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: varias cuentas (SPEC-105), criterio 1 a < 60 s (CA-9), bloqueo por maqueta"}
+  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: RGPD (solo id de Auth en el registro), revocación sin efecto retroactivo y excepción de maqueta del titular"}
 ---
 # SPEC-103 — Pantalla móvil de un partido para el operador
 
@@ -36,5 +37,5 @@ Lista y cierre de alertas (SPEC-104). Aplazado y suspendido desde la pantalla: s
 
 ## Notas para el gate humano
 1. **«−1» y «En xogo»** (supuesto aceptado sin objeción, 2026-11-30): sin «−1» no se corrige un 2-1 fantasma; sin «En xogo» no se abre un partido que la fuente no da.
-2. **Bloqueo (D-8): falta la maqueta en `docs/diseno/`** de esta pantalla, la de cuentas (SPEC-105 CA-5) y el aviso de registro (SPEC-105 CA-6). La spec no pasa a `aprobada` hasta que la maqueta esté en `docs/diseno/` o el titular apruebe por escrito usar solo tokens, componentes y la «Alerta do panel do operador» existentes.
+2. **Sin maqueta en `docs/diseno/` (excepción aprobada por escrito por Alberto Fojo, titular, 2026-11-30):** es una pantalla interna, no pública, y se monta con los tokens y componentes existentes (incluida la «Alerta do panel do operador»). El verificador comprueba D-8: ningún estado solo con color, objetivos ≥ 44 px, sin hex sueltos y sin shorthand `font:`. No es una excepción de ADR-005: el sistema de diseño se aplica entero, solo falta la maqueta. Ya no hay bloqueo.
 3. Textos gl/es propuestos en CA-5 y CA-7; los demás los fija la implementación vía i18n y los revisas en las capturas del ledger.
