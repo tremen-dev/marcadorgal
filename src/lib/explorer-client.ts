@@ -49,6 +49,9 @@ export type DayMatchesResponse = {
     // gives the competition through the rfef alias, the hour breaks a tie.
     codGrupo?: string;
     horaTexto?: string;
+    // The Madrid day of the row (ADR-042 §1): the announced kickoff is
+    // <fechaIso> <horaTexto>.
+    fechaIso?: string;
     canonicalCompetitionId?: string;
     canonicalHomeTeamId?: string;
     canonicalAwayTeamId?: string;

@@ -9,11 +9,32 @@
 // FAKE_CALENDAR_STATUS ({ competitionId: status }) answers that status to the
 // calendar requests of a competition, and FAKE_PROVIDER_LOG (a file path) gets
 // every requested url, one per line (SPEC-090).
-import { appendFileSync, readFileSync } from "node:fs";
+// FAKE_NOW (an instant) fixes the clock of the tool and FAKE_EXPORT_STATUS
+// ({ "YYYY-MM-DD": status }) answers that status to the export of that day;
+// the data is the one of the cwd when it has a data/ folder, as the declared
+// importer reads it (SPEC-106).
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
+const root = existsSync(path.join(process.cwd(), "data"))
+  ? process.cwd()
+  : fileURLToPath(new URL("../..", import.meta.url));
+
+if (process.env.FAKE_NOW) {
+  const fixed = Date.parse(process.env.FAKE_NOW);
+  if (Number.isNaN(fixed))
+    throw new Error("fake provider: FAKE_NOW is not an instant");
+  const RealDate = Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...args) {
+      super(...(args.length === 0 ? [fixed] : args));
+    }
+    static now() {
+      return fixed;
+    }
+  };
+}
 const SEASON = "2026-27";
 const LEAGUES = {
   140: "primera-division",
@@ -83,6 +104,7 @@ function explorerResponse(competitionId) {
 // The export of matches of explorer (SPEC-071): FAKE_EXPORT_MATCHES
 // ({ "YYYY-MM-DD": rows }) answers ?date=, every other day is empty.
 const exportMatches = JSON.parse(process.env.FAKE_EXPORT_MATCHES ?? "{}");
+const exportStatus = JSON.parse(process.env.FAKE_EXPORT_STATUS ?? "{}");
 
 const calendarStatus = JSON.parse(process.env.FAKE_CALENDAR_STATUS ?? "{}");
 
@@ -93,6 +115,11 @@ globalThis.fetch = async (url) => {
   const parsed = new URL(url);
   if (parsed.pathname === "/api/export/matches") {
     const date = parsed.searchParams.get("date");
+    if (exportStatus[date])
+      return new Response(JSON.stringify({ error: "fake status" }), {
+        status: exportStatus[date],
+        headers: { "content-type": "application/json" },
+      });
     return new Response(
       JSON.stringify({
         date,
