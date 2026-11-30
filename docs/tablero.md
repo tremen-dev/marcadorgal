@@ -125,6 +125,7 @@ Actualizado: 2026-11-30
 | SPEC-096 — una-competicion-que-entra-con-una-actualizacion-en-vivo-respeta-las-ligas-elegidas | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-097 — un-partido-aplazado-no-retiene-a-una-competicion-femenina-en-una-xornada-pasada | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-106 — tercera-con-fecha-y-hora-reales-antes-de-la-jornada-y-recuperacion-de-los-partidos-perdidos | hecho | 2026-11-30 (sdd-verificador) |
+| SPEC-107 — los-finales-de-tercera-llegan-el-mismo-dia-con-la-lectura-de-cierre-en-futgal | aprobada | 2026-11-30 (Alberto Fojo) |
 
 ## EPIC-MANT — mantenimiento (borrador)
 
@@ -155,6 +156,7 @@ Actualizado: 2026-11-30
 | SPEC-095 — el-goleador-sin-confirmar-se-pinta-como-una-barra | hecho | 2026-11-28 (sdd-verificador) |
 | SPEC-098 — liga-f-en-directo-y-finales-en-la-xornada | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-099 — fechas-y-resultados-pasados-de-2-fed-fem-g1-desde-la-rfef | en-revision | 2026-11-29 (sdd-implementador) |
+| SPEC-108 — hora-por-confirmar-en-los-partidos-de-tercera-sin-hora-anunciada | aprobada | 2026-11-30 (Alberto Fojo) |
 
 ## ADRs
 
@@ -200,9 +202,12 @@ Actualizado: 2026-11-30
 | ADR-038 | borrador | speed-insights-para-medir-la-carga-real-sin-cookie | 2026-11-11 (sdd-arquitecto) |
 | ADR-039 | aprobada | el-femenino-se-publica-desde-explorer-sin-pasar-por-el-motor-excepcion-temporal-a-d-5 | 2026-11-29 (Alberto Fojo) |
 | ADR-042 | aprobada | el-calendario-de-tercera-toma-la-fecha-y-la-hora-anunciadas-por-explorer-antes-de-la-jornada | 2026-11-30 (Alberto Fojo) |
+| ADR-043 | aprobada | explorer-cierra-el-mismo-dia-los-finales-de-tercera-con-la-jornada-de-futgal | 2026-11-30 (Alberto Fojo) |
+| ADR-044 | aprobada | la-precision-del-kickoff-de-tercera-viaja-en-el-calendario-declarado-y-en-matches | 2026-11-30 (Alberto Fojo) |
 
 ## Resumen
 
 - hecho: 91
 - en-revision: 6
+- aprobada: 2
 - borrador: 1
