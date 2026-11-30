@@ -189,7 +189,7 @@ filas de Tercera J13 (`codGrupo` 26991073) están en `SCHEDULED`, con
 | Fichero | Objeto del bucket `raw` | `exportedAt` | Filas | sha256 |
 |---|---|---|---|---|
 | `export-2026-11-28-2026-11-28T1050Z.json` | `rfef/2026-11-28/2026-11-28T10-50-01.954Z-f3287ba9-5da5-4867-a45b-a9cf65f0beb2.json.gz` | `2026-11-28T10:50:03.228Z` | 35; Tercera: 4 `SCHEDULED` (16:00, 17:00, 18:00, 20:00) | `ebce7cdd…6f03d0a7` |
-| `export-2026-11-29-2026-11-29T1050Z.json` | `rfef/2026-11-29/2026-11-29T10-50-06.384Z-84666b84-71fa-40f7-8bfa-328efecf85c8.json.gz` | `2026-11-29T10:50:06.692Z` | 26; Tercera: 5 `SCHEDULED` (12:00, 16:30, 17:00, 17:00, 17:15) | `65b2fd30…6f337f57c` |
+| `export-2026-11-29-2026-11-29T1050Z.json` | `rfef/2026-11-29/2026-11-29T10-50-06.384Z-84666b84-71fa-40f7-8bfa-328efecf85c8.json.gz` | `2026-11-29T10:50:06.692Z` | 26; Tercera: 5 `SCHEDULED` (12:00, 16:30, 17:00, 17:00, 17:15) | `65b2fd30…f7337f57c` |
 
 `src/calendar/announced-kickoffs.test.ts` las usa con
 `src/calendar/fixtures/tercera-rfef-g1-2026-27-2026-11-28.json` (el fichero

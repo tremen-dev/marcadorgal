@@ -9,6 +9,8 @@ historial:
   - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
   - {estado: en-progreso, fecha: 2026-11-30, por: sdd-implementador}
   - {estado: en-revision, fecha: 2026-11-30, por: sdd-implementador}
+  - {estado: en-progreso, fecha: 2026-11-30, por: sdd-verificador}
+  - {estado: en-revision, fecha: 2026-11-30, por: sdd-implementador}
 ---
 # SPEC-106 — Tercera con fecha y hora reales antes de la jornada y recuperación de los partidos perdidos
 
