@@ -1,13 +1,13 @@
 ---
-id: SPEC-101
+id: SPEC-105
 tipo: ledger
 epica: EPIC-005
 ---
-# Ledger — SPEC-101 Fuente push operator: una cuenta y cada gesto con crudo antes de la Observation
+# Ledger — SPEC-105 Cuentas de operador por invitación, revocables y con autor en cada gesto
 
 ## Resumen
 - Fase: <!-- refleja el estado de la spec; la fuente de verdad es el frontmatter de la spec -->
-- Rama: `ft/SPEC-101-fuente-push-operator-una-cuenta-y-cada-gesto-con-crudo-antes-de-la-observation`
+- Rama: `ft/SPEC-105-cuentas-de-operador-por-invitacion-revocables-y-con-autor-en-cada-gesto`
 
 ## Matriz de criterios de aceptación
 <!-- Escritores: sdd-implementador rellena Implementado y Test; sdd-verificador rellena Verif. y Estado. Nunca al revés. -->
@@ -23,16 +23,15 @@ epica: EPIC-005
 | CA-6 | | | | ❌ |
 | CA-7 | | | | ❌ |
 | CA-8 | | | | ❌ |
-| CA-9 | | | | ❌ |
 
 ## Veredicto del verificador
 <!-- GREEN/RED + fecha + resumen. Lo escribe SOLO sdd-verificador. -->
 
 ## Evidencia visual
-<!-- Tabla CA → captura en _qa/SPEC-101/. Informe HTML opcional: _qa/SPEC-101/informe.html -->
+<!-- Tabla CA → captura en _qa/SPEC-105/. Informe HTML opcional: _qa/SPEC-105/informe.html -->
 
 ## Salvedades / follow-ups
-<!-- IDs F-SPEC-101-1, F-SPEC-101-2… con destino (spec futura o EPIC-MEJORA). -->
+<!-- IDs F-SPEC-105-1, F-SPEC-105-2… con destino (spec futura o EPIC-MEJORA). -->
 
 ## Cómo retomar (handoff)
 <!-- Estado real del trabajo para la siguiente sesión: qué está hecho, qué falta, dónde seguir. -->

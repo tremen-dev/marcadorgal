@@ -23,6 +23,7 @@ epica: EPIC-005
 | CA-6 | | | | ❌ |
 | CA-7 | | | | ❌ |
 | CA-8 | | | | ❌ |
+| CA-9 | | | | ❌ |
 
 ## Veredicto del verificador
 <!-- GREEN/RED + fecha + resumen. Lo escribe SOLO sdd-verificador. -->
