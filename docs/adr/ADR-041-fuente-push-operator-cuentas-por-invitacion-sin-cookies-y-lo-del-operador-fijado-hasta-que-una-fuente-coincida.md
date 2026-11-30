@@ -1,11 +1,13 @@
 ---
 id: ADR-041
 tipo: adr
-estado: borrador
+estado: aprobada
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
-  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado con las decisiones del titular: varias cuentas (colaborador = operador), H-1 sí, H-2 no (sin Realtime, < 60 s), H-3 sí"}
-  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: RGPD (solo id de Auth en el registro), revocación sin efecto retroactivo"}
+  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado con las decisiones del titular: varias cuentas (colaborador = operador)}
+  - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto, nota: "revisado: RGPD (solo id de Auth en el registro)}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
+aprobada-por: Alberto Fojo
 ---
 # ADR-041: Fuente push operator: cuentas por invitación sin cookies y lo del operador fijado hasta que una fuente coincida
 
