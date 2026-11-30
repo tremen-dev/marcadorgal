@@ -2,12 +2,13 @@
 id: SPEC-109
 tipo: spec
 epica: EPIC-MEJORA
-estado: en-progreso
+estado: en-revision
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
   - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
   - {estado: en-progreso, fecha: 2026-11-30, por: sdd-implementador}
+  - {estado: en-revision, fecha: 2026-11-30, por: sdd-implementador}
 ---
 # SPEC-109 — Enlaces a las redes de marcador.gal en el pie
 
