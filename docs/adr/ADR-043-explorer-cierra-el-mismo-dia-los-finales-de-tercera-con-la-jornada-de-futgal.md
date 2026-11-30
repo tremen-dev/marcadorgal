@@ -1,9 +1,11 @@
 ---
 id: ADR-043
 tipo: adr
-estado: borrador
+estado: aprobada
 historial:
   - {estado: borrador, fecha: 2026-11-30, por: sdd-arquitecto}
+  - {estado: aprobada, fecha: 2026-11-30, por: Alberto Fojo}
+aprobada-por: Alberto Fojo
 ---
 # ADR-043: Explorer cierra el mismo día los finales de Tercera con la jornada de futgal
 
