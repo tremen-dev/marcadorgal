@@ -18,7 +18,7 @@ aprobada-por: Alberto Fojo
 ## Decisión
 1. **El dato.** Cada partido de un `DECLARED_COMPETITIONS` puede llevar `timeConfirmed: false` en `data/calendario/**`. Si no lo lleva, la hora es real, igual que en el contrato de explorer. `calendario:load` lo copia a una columna nueva, `matches.time_confirmed boolean not null default true`. Es la única vía de escritura (D-3).
 2. **De dónde sale.** Lo escribe `calendario:sync` en cada ejecución, para los partidos con kickoff futuro. Si encuentra la fila anunciada única de ADR-042 §1, quita la marca. Si no la encuentra, o el partido cae fuera de `[now, now + 8 días)`, pone `false`. Si el día del export falla, la marca de ese día no cambia (D-9). Cuando ADR-031 aplica la hora del acta a un partido jugado, quita la marca.
-3. **Cómo se fusiona.** Un cambio que solo toca la marca es una línea `~ <id>: hora por confirmar` o `~ <id>: hora anunciada` del diff. Se fusiona y se carga solo, como las reprogramaciones puras de ADR-042 §3.
+3. **Cómo se fusiona.** Un cambio que solo toca la marca es una línea `~ <id>: hora por confirmar` o `~ <id>: hora anunciada` del diff. Se fusiona y se carga solo, como las reprogramaciones puras de ADR-042 §3. **Excepción, la primera vez** (titular, gate del 2026-11-30): el PR del bot que pone la marca por primera vez (el fichero aún no tiene ningún `timeConfirmed`, ~180 partidos) no se fusiona solo. Lo revisa y lo fusiona el titular a mano. A partir de ahí, se fusiona solo.
 4. **Cómo se pinta.** El tablero traduce `time_confirmed = false` a `kickoffPrecision: "date"`, solo para partidos `scheduled`. El calendario local pasa `timeConfirmed: false` a `CalendarView`. Nada más cambia: los textos y la posición son los de SPEC-091.
 
 ## Consecuencias

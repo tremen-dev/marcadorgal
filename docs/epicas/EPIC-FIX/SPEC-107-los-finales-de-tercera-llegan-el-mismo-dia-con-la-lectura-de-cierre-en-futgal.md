@@ -25,7 +25,7 @@ El público, que ve un final provisional y a veces erróneo. El titular, que lo 
 
 **En marcador.gal.** No cambia el código de producto. El tick y el barrido de ADR-025 ya llevan un `FINISHED` a `finished` (RN-02, RN-12).
 - **CA-1 (contrato, Vitest sin red).** Se usan crudos reales del bucket `raw` (fixtures en `src/sources/rfef/fixtures/export/`): `barco-estradense` en `LIVE_PROVISIONAL` del 11-29 y el export con `FINISHED` posterior a E-4. Con `replay()`, a kickoff + 120 sale `finished · provisional · RN-02`. Al llegar la fila `FINISHED`, sale `finished · confirmado · RN-12` con el marcador de futgal. Un `FINISHED` que llega antes de +120 da `finished · confirmado`.
-- **CA-2 (recuperación en producción).** Tras E-4, y antes de que se cierre su horizonte de 72 h (ADR-025; como pronto, 2026-12-02 15:30Z), `antela-montaneros` y `barco-estradense` tienen la Decision vigente `finished · confirmado`, regla `RN-12`, con el marcador de E-4 y sin observación `operator`. Evidencia: un `SELECT` en el ledger.
+- **CA-2 (recuperación en producción).** Tras E-4, y antes de que se cierre su horizonte de 72 h (ADR-025; como pronto, 2026-12-02 15:30Z), `antela-montaneros` y `barco-estradense` tienen la Decision vigente `finished · confirmado`, regla `RN-12`, con el marcador de E-4 y sin observación `operator`. Evidencia: un `SELECT` en el ledger. **Si el horizonte se cierra antes de E-4**, E-4 y CA-2 de estos dos partidos quedan como residual en el ledger (⚠️). El titular contrasta los dos marcadores con el acta: si coinciden, se aceptan `provisional`; si no, se corrigen con ADR-034.
 - **CA-3 (campo).** En una jornada real de Tercera con ADR-043 en producción, ≥ 8 de 9 partidos tienen una Decision `finished · confirmado` con `decided_at` ≤ kickoff real + 180 min. Kickoff real = `fechaIso` + `horaTexto` de la fila `FINISHED` de explorer (Europe/Madrid). Se descuentan los aplazados y los suspendidos. Si futgal falla ≥ 15 min seguidos entre el primer kickoff + 105 y el último + 180, la medición pasa a la jornada siguiente. Evidencia en el ledger: un `SELECT` por partido y el número de peticiones a futgal del día (`explorer.raw_readings`).
 
 ## Entidades y reglas afectadas
@@ -39,7 +39,7 @@ ADR-043 (decisión), ADR-023 §2, §4 y §5, ADR-025 (horizonte, barrido), ADR-0
 
 ## Notas para el gate humano
 1. **ADR-043 es la decisión.** Revisa que explorer pida a futgal el día de partido: es la RFGF, no la RFEF, y hoy ya se pide su calendario cada 12 h.
-2. **Captura de E-1.** Hace falta una petición real a futgal, fuera de ventana masculina. ¿La autorizas?
-3. **Plazo de CA-2.** E-4 tiene que correr antes del 2026-12-02 a las 15:30Z. Si no llega, solo queda ADR-034 (`historico:sync`). Pero ADR-034 §3 no escribe nada si el marcador coincide, así que el partido se quedaría `provisional`.
+2. **Captura de E-1.** *Autorizada (titular, 2026-11-30):* una petición real a futgal de la J13, fuera de ventana masculina, para el fixture.
+3. **Sin prisa (titular, 2026-11-30).** La spec va en su orden, detrás de SPEC-106. No se adelanta para llegar al horizonte del 2026-12-02 a las 15:30Z. Si no llega, se aplica el residual de CA-2. Fuera de plazo, ADR-034 §3 no escribe nada si el marcador coincide.
 4. **Orden con SPEC-106 CA-5.** Primero E-4, después el barrido (≤ 5 min) y por último el `historico:sync` de 11-21..11-29.
 5. **Medición.** CA-3 se mide en J14 (5 y 6 de diciembre) si explorer se despliega antes. No mide antes de jugarse lo que hace el directo: eso es de SPEC-106 CA-7.
