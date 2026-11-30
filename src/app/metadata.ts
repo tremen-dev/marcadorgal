@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ICON_FILES } from "@/design/icon";
 import { COLORS } from "@/design/tokens";
 import { type Locale, t } from "@/i18n";
+import { SOCIAL_PROFILES } from "@/lib/social-profiles";
 
 // SPEC-033 CA-6: the icons of every page (/, /es, /xornada/[fecha], demos),
 // from the root layouts; pages set their title and inherit these.
@@ -32,5 +33,7 @@ export function siteMetadata(locale: Locale): Metadata {
       statusBarStyle: "black-translucent",
       title: t(locale, "common.title"),
     },
+    // SPEC-109 CA-8: inherited by every page that declares no twitter.
+    twitter: { site: SOCIAL_PROFILES.x.handle },
   };
 }

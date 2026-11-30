@@ -198,6 +198,11 @@ export const gl = {
     disclaimer: "Información deportiva sen valor oficial",
     antiSpamNotice:
       "Buzón para afición, medios e incidencias. Non se admite publicidade nin spam.",
+    // SPEC-109 CA-3: the accessible names of the footer's social links.
+    social: {
+      x: "Séguenos en X",
+      instagram: "Séguenos en Instagram",
+    },
   },
   legal: {
     backToHome: "Volver ao marcador",
