@@ -16,6 +16,12 @@ epica: EPIC-MEJORA
 | CA | Implementado (fichero) | Test (fichero/caso) | Verif. | Estado |
 |---|---|---|---|---|
 | CA-1 | | | | ❌ |
+| CA-2 | | | | ❌ |
+| CA-3 | | | | ❌ |
+| CA-4 | | | | ❌ |
+| CA-5 | | | | ❌ |
+| CA-6 | | | | ❌ |
+| CA-7 | | | | ❌ |
 
 ## Veredicto del verificador
 <!-- GREEN/RED + fecha + resumen. Lo escribe SOLO sdd-verificador. -->

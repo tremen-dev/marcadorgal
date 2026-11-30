@@ -15,7 +15,13 @@ epica: EPIC-FIX
 <!-- Un CA está ✅ solo cuando Implementado + Test + Verif. aplicables están en verde. Una salvedad se marca ⚠️, nunca ✅. -->
 | CA | Implementado (fichero) | Test (fichero/caso) | Verif. | Estado |
 |---|---|---|---|---|
+| E-1 | | | | ❌ |
+| E-2 | | | | ❌ |
+| E-3 | | | | ❌ |
+| E-4 | | | | ❌ |
 | CA-1 | | | | ❌ |
+| CA-2 | | | | ❌ |
+| CA-3 | | | | ❌ |
 
 ## Veredicto del verificador
 <!-- GREEN/RED + fecha + resumen. Lo escribe SOLO sdd-verificador. -->
