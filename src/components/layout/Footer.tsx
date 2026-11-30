@@ -5,6 +5,7 @@ import { Wordmark } from "../brand/Wordmark";
 import { MailboxLink } from "../common/MailboxLink";
 import styles from "./Footer.module.css";
 import { LocaleSwitch } from "./LocaleSwitch";
+import { SocialLinks } from "./SocialLinks";
 
 type Props = {
   locale: Locale;
@@ -71,8 +72,12 @@ export function Footer({ locale }: Props) {
             <MailboxLink className={styles.navLink} />
           </div>
 
-          {/* SPEC-082 CA-2: gl·es, here on every public page. */}
-          <LocaleSwitch locale={locale} />
+          <div className={styles.topEnd}>
+            {/* SPEC-109: marcador.gal's accounts, right before gl·es. */}
+            <SocialLinks locale={locale} />
+            {/* SPEC-082 CA-2: gl·es, here on every public page. */}
+            <LocaleSwitch locale={locale} />
+          </div>
         </div>
 
         {/* Bottom row: Disclaimer & Copyright on left, {tremen.dev} lockup on right */}

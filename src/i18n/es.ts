@@ -194,6 +194,11 @@ export const es: Dictionary = {
     disclaimer: "Información deportiva sin valor oficial",
     antiSpamNotice:
       "Buzón para afición, medios e incidencias. No se admite publicidad ni spam.",
+    // SPEC-109 CA-3: the accessible names of the footer's social links.
+    social: {
+      x: "Síguenos en X",
+      instagram: "Síguenos en Instagram",
+    },
   },
   legal: {
     backToHome: "Volver al marcador",
