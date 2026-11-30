@@ -90,3 +90,15 @@ Lo que **no** se hereda está enumerado en `docs/adr/ADR-005-sistema-de-diseno-h
   `CompetitionHeader` y el punto de cada competición en `/directos`; en las
   cinco ligas masculinas sustituyen a los `rgb()` que llevaba el modelo (p. ej.
   1ª División pasa a `#EF4444`).
+- **2026-11-30 (SPEC-109, solo en código, sin artboard).** Enlaces a las
+  cuentas de marcador.gal en el pie de SPEC-058: un grupo
+  (`data-testid="footer-social"`) en la fila superior, justo antes de
+  `gl·es`, con dos enlaces solo icono, X e Instagram en ese orden. Forma:
+  glifo monocromo de 20 px en `currentColor` (la «X» de X en relleno; el
+  Instagram como cuadrado redondeado, círculo y punto en trazo de 2), dentro
+  de un objetivo de `--touch-target` (44 × 44 px, ADR-005) con
+  `--radius-sm`. Color `--fg-muted` en reposo y `--fg` en hover; separación
+  `--space-4` entre los dos y `--space-8` hasta `gl·es`. Foco con el anillo
+  global de `:focus-visible` en `--marca`. Nombre accesible por
+  `aria-label` («Séguenos en X» / «Séguenos en Instagram»); se distinguen por
+  la forma del glifo, nunca por color.
