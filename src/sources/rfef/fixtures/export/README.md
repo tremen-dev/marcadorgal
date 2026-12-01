@@ -194,3 +194,24 @@ filas de Tercera J13 (`codGrupo` 26991073) están en `SCHEDULED`, con
 `src/calendar/announced-kickoffs.test.ts` las usa con
 `src/calendar/fixtures/tercera-rfef-g1-2026-27-2026-11-28.json` (el fichero
 declarado vigente el 2026-11-28, `b0498b3`).
+
+## Tercera J13, final tras el cierre forzoso (SPEC-107 CA-1), crudo del bucket `raw`
+
+El **cuerpo tal cual** de la única petición de dos capturas del tick del
+2026-11-29 (`?date=2026-11-29`), leídas por el implementador de SPEC-107 con
+un GET de solo lectura a Storage de producción, sin `.headers` (el crudo
+guarda `url`, `status` 200 y `contentType`, no las cabeceras). Explorer
+desplegado; ninguna petición a la RFEF ni a futgal.es.
+
+| Fichero | Objeto del bucket `raw` | `exportedAt` | Filas | sha256 |
+|---|---|---|---|---|
+| `export-2026-11-29-2026-11-29T1822Z.json` | `rfef/2026-11-29/2026-11-29T18-22-37.691Z-6e87c739-d41d-4e11-9f3d-745626b60e5a.json.gz` | `2026-11-29T18:22:37.908Z` | 26; Tercera: `c.d. barco` – `c.d. estradense` `LIVE_PROVISIONAL` 1-0 (`lastSeenAt` 18:22:37.644Z, su última lectura en juego), `antela f.c.` `LIVE_PROVISIONAL` 0-0, `portonovo s.d.` `FINISHED` 2-1 (18:22:37.624Z) | `4ee63298…d316097d` |
+| `export-2026-11-29-2026-11-30T0305Z.json` | `rfef/2026-11-30/2026-11-30T03-05-47.963Z-aacad80f-4854-4591-9eb8-5f2bd372f0b6.json.gz` | `2026-11-30T03:05:49.429Z` | 26; Tercera: las cinco del 11-29 `FINISHED`, `c.d. barco` 1-2 (`lastSeenAt` 03:00:50.902Z) y `antela f.c.` 0-1 | `fcd445cb…08ead` |
+
+El `FINISHED` de la segunda captura lo escribió el descubrimiento nocturno de
+explorer (panel de la RFEF, 2026-11-30 03:00Z), no la lectura de cierre de
+futgal de ADR-043 ni el back-fill de SPEC-107 E-4: a 2026-12-01 no hay
+ningún export con un `FINISHED` escrito por futgal. El marcador es el mismo
+que el del acta en futgal.es (1-2, captura de E-1 en explorer) y el contrato
+del export no distingue el origen de la fila. `src/ingest/tercera-cierre.spec107.test.ts` las
+pasa por el adaptador del export y `replay()`.
