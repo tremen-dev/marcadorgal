@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { replay } from "../../decide/replay.ts";
-import type { EngineMatch } from "../../decide/types.ts";
+import { replay } from "../decide/replay.ts";
+import type { EngineMatch } from "../decide/types.ts";
 import {
   AliasFile,
   type CompetitionId,
@@ -14,9 +14,12 @@ import {
   type RawCapture,
   type SourceId,
   shiftInstant,
-} from "../../model/index.ts";
-import { sourceConfig } from "../registry.ts";
-import { createRfefExplorer, type DeclaredFixture } from "./explorer.ts";
+} from "../model/index.ts";
+import { sourceConfig } from "../sources/registry.ts";
+import {
+  createRfefExplorer,
+  type DeclaredFixture,
+} from "../sources/rfef/explorer.ts";
 
 // SPEC-107 CA-1 (ADR-043 §4): marcador.gal does not change. A FINISHED row of
 // Tercera that explorer brings with a fresh lastSeenAt is all the engine
@@ -25,7 +28,7 @@ import { createRfefExplorer, type DeclaredFixture } from "./explorer.ts";
 // fixtures/export/), through the real adapter of the export and replay(). No
 // clock and no network: every instant is a row's lastSeenAt or the replay's.
 
-const root = new URL("../../../", import.meta.url);
+const root = new URL("../../", import.meta.url);
 const readText = (rel: string): string =>
   readFileSync(new URL(rel, root), "utf8");
 const EXPORT_DIR = "src/sources/rfef/fixtures/export";
@@ -66,7 +69,7 @@ const calendar: DeclaredFixture[] = [
   } as DeclaredFixture,
 ];
 const aliases = AliasFile.parse(
-  JSON.parse(readText(`${"src/sources/rfef/fixtures"}/alias-2026-27-rfef.json`)),
+  JSON.parse(readText("src/sources/rfef/fixtures/alias-2026-27-rfef.json")),
 );
 const adapter = createRfefExplorer({
   aliases,

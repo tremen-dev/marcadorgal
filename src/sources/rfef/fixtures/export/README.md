@@ -213,5 +213,5 @@ explorer (panel de la RFEF, 2026-11-30 03:00Z), no la lectura de cierre de
 futgal de ADR-043 ni el back-fill de SPEC-107 E-4: a 2026-12-01 no hay
 ningún export con un `FINISHED` escrito por futgal. El marcador es el mismo
 que el del acta en futgal.es (1-2, captura de E-1 en explorer) y el contrato
-del export no distingue el origen de la fila. `explorer.spec107.test.ts` las
+del export no distingue el origen de la fila. `src/ingest/tercera-cierre.spec107.test.ts` las
 pasa por el adaptador del export y `replay()`.
