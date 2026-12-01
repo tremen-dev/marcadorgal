@@ -125,7 +125,7 @@ Actualizado: 2026-12-01
 | SPEC-096 — una-competicion-que-entra-con-una-actualizacion-en-vivo-respeta-las-ligas-elegidas | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-097 — un-partido-aplazado-no-retiene-a-una-competicion-femenina-en-una-xornada-pasada | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-106 — tercera-con-fecha-y-hora-reales-antes-de-la-jornada-y-recuperacion-de-los-partidos-perdidos | hecho | 2026-11-30 (sdd-verificador) |
-| SPEC-107 — los-finales-de-tercera-llegan-el-mismo-dia-con-la-lectura-de-cierre-en-futgal | aprobada | 2026-11-30 (Alberto Fojo) |
+| SPEC-107 — los-finales-de-tercera-llegan-el-mismo-dia-con-la-lectura-de-cierre-en-futgal | hecho | 2026-12-01 (sdd-verificador) |
 
 ## EPIC-MANT — mantenimiento (borrador)
 
@@ -208,7 +208,7 @@ Actualizado: 2026-12-01
 
 ## Resumen
 
-- hecho: 92
+- hecho: 93
 - en-revision: 6
-- aprobada: 2
 - borrador: 1
+- aprobada: 1
