@@ -214,3 +214,43 @@
   color: var(--fg-dim);
   opacity: 0.45;
 }
+
+/* SPEC-109: the links to marcador.gal's accounts, right before gl·es.
+   Icon only (20 px, currentColor) in a 44 × 44 px target (ADR-005); named by
+   aria-label and told apart by the glyph, never by colour. The focus ring is
+   the global :focus-visible one (--marca), nothing clips it. */
+.topEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.socialLink:hover {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.socialIcon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}

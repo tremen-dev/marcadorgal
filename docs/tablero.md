@@ -1,7 +1,7 @@
 <!-- GENERADO por tremen-sdd (scripts/tablero.mjs). NO EDITAR A MANO. -->
 # Tablero
 
-Actualizado: 2026-11-30
+Actualizado: 2026-12-01
 
 ## EPIC-001 — cimientos (hecho)
 
@@ -157,6 +157,7 @@ Actualizado: 2026-11-30
 | SPEC-098 — liga-f-en-directo-y-finales-en-la-xornada | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-099 — fechas-y-resultados-pasados-de-2-fed-fem-g1-desde-la-rfef | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-108 — hora-por-confirmar-en-los-partidos-de-tercera-sin-hora-anunciada | aprobada | 2026-11-30 (Alberto Fojo) |
+| SPEC-109 — enlaces-a-las-redes-de-marcador-gal-en-el-pie | hecho | 2026-11-30 (sdd-verificador) |
 
 ## ADRs
 
@@ -207,7 +208,7 @@ Actualizado: 2026-11-30
 
 ## Resumen
 
-- hecho: 91
+- hecho: 92
 - en-revision: 6
 - aprobada: 2
 - borrador: 1

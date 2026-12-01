@@ -6,6 +6,7 @@ import { nowInstant } from "@/clock";
 import { XornadaScreen } from "@/components/xornada/XornadaScreen";
 import { type Locale, t } from "@/i18n";
 import { rfefAliasesOrNull } from "@/ingest/aliases";
+import { SOCIAL_PROFILES } from "@/lib/social-profiles";
 import { readXornadaBoard, renderExplorer } from "@/lib/xornada-board";
 import { buildXornada, xornadaDays } from "@/xornada/view";
 import {
@@ -56,6 +57,8 @@ export function homeMetadata(locale: Locale): Metadata {
       title: ogTitle,
       description,
       images: ["/og.png"],
+      // SPEC-109 CA-8: the page's twitter replaces the layout's whole.
+      site: SOCIAL_PROFILES.x.handle,
     },
   };
 }
