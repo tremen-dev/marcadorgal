@@ -159,3 +159,193 @@ describe("SPEC-112 CA-1 one observation, the good one", () => {
       ).toBe(false);
   });
 });
+
+// Rows derived from the fixture for the criteria: each case pits a winner
+// against a loser that would win by every later criterion, and runs both
+// orders of the export (criterion 6 is the order itself).
+const T_OLD = A.lastSeenAt; // 19:43:12.208Z, inside the window
+const T_NEW = B.lastSeenAt; // 19:45:09.412Z, inside the window
+const ACTA = "70694753";
+const finished = (home: number, away: number) => ({
+  matchId: MATCH_ID,
+  status: "finished",
+  score: { home, away },
+  minute: null,
+});
+const live = (home: number, away: number, minute: number, at: string) => ({
+  matchId: MATCH_ID,
+  status: "live",
+  score: { home, away },
+  minute,
+  addedMinute: null,
+  halfTime: false,
+  observedAt: at,
+});
+const bothOrders = (winner: unknown, loser: unknown) => {
+  const one = parseRows([winner, loser]);
+  const other = parseRows([loser, winner]);
+  expect(ParseResult.parse(other)).toEqual(one);
+  return one;
+};
+
+describe("SPEC-112 CA-3 the rule of choice, one case per criterion", () => {
+  it("1a a row that gives an observation beats one that gives a skipped", () => {
+    // The loser is FINISHED without score (missing_score): it would win by
+    // 2 (the winner is a row without live), 3, 4 and 5.
+    const winner = { ...B, lastSeenAt: T_OLD };
+    const loser = {
+      ...A,
+      estado: "FINISHED",
+      golesLocal: null,
+      codActa: ACTA,
+      lastSeenAt: T_NEW,
+    };
+    const result = bothOrders(winner, loser);
+    expect(result.observations).toEqual([
+      {
+        ...live(0, 0, 0, T_OLD),
+        minute: null,
+      },
+    ]);
+    expect(result.skipped).toEqual([]);
+  });
+
+  it("1b a row that gives a skipped beats a SCHEDULED", () => {
+    // The skipped row is live without score and without live (2), without
+    // codActa (4) and older (5): the SCHEDULED would win by all of them.
+    const winner = { ...B, golesLocal: null, lastSeenAt: T_OLD };
+    const loser = {
+      ...A,
+      estado: "SCHEDULED",
+      golesLocal: null,
+      golesVisitante: null,
+      minute: null,
+      codActa: ACTA,
+      lastSeenAt: T_NEW,
+    };
+    const result = bothOrders(winner, loser);
+    expect(result.observations).toEqual([]);
+    expect(result.skipped).toEqual([
+      {
+        externalMatchId: null,
+        status: "LIVE_PROVISIONAL",
+        reason: "missing_score",
+      },
+    ]);
+    expect(result.readings).toEqual([{ matchId: MATCH_ID, readAt: T_OLD }]);
+  });
+
+  it("2 any row beats a row without live (live, no minute, no half-time, rfef)", () => {
+    const winner = { ...A, lastSeenAt: T_OLD };
+    const loser = { ...B, codActa: ACTA, lastSeenAt: T_NEW };
+    expect(bothOrders(winner, loser).observations).toEqual([
+      live(0, 4, 88, T_OLD),
+    ]);
+  });
+
+  it("2 a live row without provider is a row without live too", () => {
+    const { liveProvider: _, ...noProvider } = B;
+    const winner = { ...A, lastSeenAt: T_OLD };
+    const loser = { ...noProvider, codActa: ACTA, lastSeenAt: T_NEW };
+    expect(bothOrders(winner, loser).observations).toEqual([
+      live(0, 4, 88, T_OLD),
+    ]);
+  });
+
+  it("2 a rfef row at half-time is not a row without live: the rule goes on to 4", () => {
+    const halfTime = { ...B, halfTime: true, codActa: ACTA, lastSeenAt: T_OLD };
+    const espn = { ...A, lastSeenAt: T_NEW };
+    expect(bothOrders(halfTime, espn).observations).toEqual([
+      { ...live(0, 0, 0, T_OLD), minute: null, halfTime: true },
+    ]);
+  });
+
+  it.each([
+    ["FINISHED", finished(0, 4)],
+    ["SUSPENDED", { ...finished(0, 4), status: "suspended" }],
+    [
+      "POSTPONED",
+      { matchId: MATCH_ID, status: "postponed", score: null, minute: null },
+    ],
+  ])("3 a closing state (%s) beats live", (estado, expected) => {
+    // The live row has a minute (not without live), codActa and is newer.
+    const winner = { ...A, estado, lastSeenAt: T_OLD };
+    const loser = {
+      ...A,
+      golesVisitante: 3,
+      minute: 80,
+      codActa: ACTA,
+      lastSeenAt: T_NEW,
+    };
+    expect(bothOrders(winner, loser).observations).toEqual([
+      { ...expected, observedAt: T_OLD },
+    ]);
+  });
+
+  it("4 codActa not null beats null", () => {
+    const winner = { ...A, codActa: ACTA, lastSeenAt: T_OLD };
+    const loser = { ...A, golesVisitante: 3, minute: 80, lastSeenAt: T_NEW };
+    expect(bothOrders(winner, loser).observations).toEqual([
+      live(0, 4, 88, T_OLD),
+    ]);
+  });
+
+  it("5 the most recent lastSeenAt wins", () => {
+    const winner = { ...A, lastSeenAt: T_NEW };
+    const loser = { ...A, golesVisitante: 3, minute: 80, lastSeenAt: T_OLD };
+    expect(bothOrders(winner, loser).observations).toEqual([
+      live(0, 4, 88, T_NEW),
+    ]);
+  });
+
+  it("6 with everything else equal, the first in the order of the export wins", () => {
+    const first = { ...A };
+    const second = { ...A, golesVisitante: 3, minute: 80 };
+    expect(parseRows([first, second]).observations).toEqual([
+      live(0, 4, 88, A.lastSeenAt),
+    ]);
+    expect(parseRows([second, first]).observations).toEqual([
+      live(0, 3, 80, A.lastSeenAt),
+    ]);
+  });
+});
+
+describe("SPEC-112 CA-4 different states", () => {
+  it("A FINISHED 0-4 with B live 0-0 without minute gives finished 0-4", () => {
+    const a = { ...A, estado: "FINISHED" };
+    for (const rows of [
+      [a, B],
+      [B, a],
+    ])
+      expect(parseRows(rows).observations).toEqual([
+        { ...finished(0, 4), observedAt: A.lastSeenAt },
+      ]);
+  });
+
+  it("A live 0-4 min 88 (espn) with B FINISHED 0-4 (rfef) gives finished 0-4", () => {
+    const b = { ...B, estado: "FINISHED", golesVisitante: 4 };
+    for (const rows of [
+      [A, b],
+      [b, A],
+    ])
+      expect(parseRows(rows).observations).toEqual([
+        { ...finished(0, 4), observedAt: B.lastSeenAt },
+      ]);
+  });
+
+  it("B SCHEDULED with A live gives the observation of A", () => {
+    const b = {
+      ...B,
+      estado: "SCHEDULED",
+      golesLocal: null,
+      golesVisitante: null,
+    };
+    for (const rows of [
+      [A, b],
+      [b, A],
+    ])
+      expect(parseRows(rows).observations).toEqual([
+        live(0, 4, 88, A.lastSeenAt),
+      ]);
+  });
+});

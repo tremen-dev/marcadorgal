@@ -15,10 +15,10 @@ epica: EPIC-FIX
 <!-- Un CA está ✅ solo cuando Implementado + Test + Verif. aplicables están en verde. Una salvedad se marca ⚠️, nunca ✅. -->
 | CA | Implementado (fichero) | Test (fichero/caso) | Verif. | Estado |
 |---|---|---|---|---|
-| CA-1 | `src/sources/rfef/explorer.ts` (`chooseRows`, `rankOf`, `parseRequest`); fixture `src/sources/rfef/fixtures/export/export-2026-12-02-real-sociedad-real-madrid-duplicada.json` + README | `src/sources/rfef/explorer.spec112.test.ts` › «SPEC-112 the fixture» (2) y «CA-1 one observation, the good one» (4: fixture, orden inverso, `lastSeenAt` intercambiados en ambos órdenes, ningún 0-0) | | 🚧 |
+| CA-1 | `src/sources/rfef/explorer.ts` (`chooseRows`, `rankOf`, `parseRequest`); fixture `src/sources/rfef/fixtures/export/export-2026-12-02-real-sociedad-real-madrid-duplicada.json` + README | `src/sources/rfef/explorer.spec112.test.ts` › «SPEC-112 the fixture» (2) y «CA-1 one observation, the good one» (4: fixture, orden inverso, `lastSeenAt` intercambiados en ambos órdenes, ningún 0-0) | | ❌ |
 | CA-2 | | | | ❌ |
-| CA-3 | | | | ❌ |
-| CA-4 | | | | ❌ |
+| CA-3 | `src/sources/rfef/explorer.ts` (`rankOf`: seis claves en orden; `isWithoutLive`, `CLOSING`; `chooseRows`) | `explorer.spec112.test.ts` › «CA-3 the rule of choice» (1a, 1b, 2 ×3, 3 ×3 estados de cierre, 4, 5, 6); 1–5 con las dos permutaciones (`bothOrders`). Mutación: neutralizar cada clave 1–5 rompe su caso (ver handoff) | | ❌ |
+| CA-4 | `src/sources/rfef/explorer.ts` (misma regla) | `explorer.spec112.test.ts` › «CA-4 different states» (3 casos, ambos órdenes) | | ❌ |
 | CA-5 | | | | ❌ |
 | CA-6 | | | | ❌ |
 | CA-7 | | | | ❌ |
