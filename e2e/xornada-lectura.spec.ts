@@ -60,14 +60,22 @@ function expected(dict: typeof gl | typeof es) {
   };
   return new Map(
     [...byCompetition].map(([id, list]) => {
+      // SPEC-111 CA-3/CA-4: a list per round, the most frequent first (a
+      // tie, the lower), then the rest by round; by kickoff in each.
+      const counts = new Map<number, number>();
+      for (const m of list) counts.set(m.round, (counts.get(m.round) ?? 0) + 1);
+      const main = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+      const rank = (r: number) => (r === main ? -1 : r);
       const sorted = [...list].sort(
         (a, b) =>
+          rank(a.round) - rank(b.round) ||
           a.kickoff.localeCompare(b.kickoff) ||
           a.matchId.localeCompare(b.matchId),
       );
       return [
         id,
         {
+          lists: counts.size,
           ids: sorted.map((m) => m.matchId),
           // SPEC-040 CA-2: the date, or "" for a live row (no date).
           dates: sorted.map((m) =>
@@ -104,7 +112,7 @@ const screen = (page: Page): Promise<Record<string, Seen>> =>
             ),
             statuses: rows.map((r) => r.getAttribute("data-status") ?? ""),
             headers: s.querySelectorAll(
-              '[data-testid="day-header"], [data-day-group], h3',
+              '[data-testid="day-header"], [data-day-group], h3:not([data-testid="round-block-head"])',
             ).length,
             lists: s.querySelectorAll("ul").length,
           },
@@ -171,10 +179,11 @@ for (const route of routes) {
           for (const [id, w] of want) {
             // CA-1: by kickoff (then matchId), whatever the state.
             expect(seen[id].ids, id).toEqual(w.ids);
-            // SPEC-040 CA-2: no day header and one list; every row not
-            // live says its date (today in capitals), no live row does.
+            // SPEC-040 CA-2: no day header and (SPEC-111 CA-4) one list
+            // per round; every row not live says its date (today in
+            // capitals), no live row does.
             expect(seen[id].headers, id).toBe(0);
-            expect(seen[id].lists, id).toBe(1);
+            expect(seen[id].lists, id).toBe(w.lists);
             seen[id].statuses.forEach((status, i) => {
               const date = w.dates[i];
               if (date === null) {
@@ -191,9 +200,14 @@ for (const route of routes) {
           await expect(primera.getByRole("heading", { level: 2 })).toHaveCount(
             1,
           );
+          // SPEC-111 CA-4: the only h3 are the heads of the other rounds
+          // (the demo's J12), never a day header.
           await expect(primera.getByRole("heading", { level: 3 })).toHaveCount(
-            0,
+            (want.get("primera-division")?.lists ?? 1) - 1,
           );
+          await expect(
+            primera.locator('h3:not([data-testid="round-block-head"])'),
+          ).toHaveCount(0);
           // Mono 500 10 px, leading 1.2, --fg-dim.
           const date = page
             .locator('[data-status="finished"]')
