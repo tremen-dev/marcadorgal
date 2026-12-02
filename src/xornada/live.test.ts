@@ -122,7 +122,7 @@ describe("SPEC-110 CA-5 the poll does not erase names", () => {
   ];
   const painted = match("a", 2, { score: { home: 1, away: 1 }, goals });
   const start = board(painted);
-  const after = (row: PublicMatch) =>
+  const applied = (row: PublicMatch) =>
     boardMatches(applyBoard(start, [row], NOW))[0];
 
   it.each([
@@ -132,28 +132,28 @@ describe("SPEC-110 CA-5 the poll does not erase names", () => {
     "a new row %s and the same score keeps the painted goals",
     (_name, extra) => {
       const row = match("a", 3, { score: { home: 1, away: 1 }, ...extra });
-      expect(after(row)).toEqual({ ...row, goals });
+      expect(applied(row)).toEqual({ ...row, goals });
     },
   );
 
   it("a new row without goals and a higher score on one side keeps the painted goals", () => {
     const row = match("a", 3, { score: { home: 2, away: 1 } });
-    expect(after(row)).toEqual({ ...row, goals });
+    expect(applied(row)).toEqual({ ...row, goals });
   });
 
   it("a new row with goals: the new row rules", () => {
     const own = [{ team: "home" as const, player: "Viñas", minute: 70 }];
     const row = match("a", 3, { score: { home: 1, away: 1 }, goals: own });
-    expect(after(row)).toEqual(row);
+    expect(applied(row)).toEqual(row);
   });
 
   it("the score goes down on a side (goal annulled): the new row rules, the painted goals go", () => {
     const row = match("a", 3, { score: { home: 1, away: 0 } });
-    expect(after(row)).toEqual(row);
+    expect(applied(row)).toEqual(row);
   });
 
   it("a new row without score: the new row rules", () => {
     const row = match("a", 3, { score: null } as Partial<PublicMatch>);
-    expect(after(row)).toEqual(row);
+    expect(applied(row)).toEqual(row);
   });
 });
