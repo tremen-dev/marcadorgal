@@ -1,5 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from "vitest";
 import {
   AliasFile,
   type Instant,
@@ -67,7 +75,7 @@ const exportOf = (matches: unknown[]): string =>
 const parseRows = (rows: unknown[], on = adapter) =>
   ParseResult.parse(on.parse(capture([exportOf(rows)])));
 
-let warn: ReturnType<typeof vi.spyOn>;
+let warn: MockInstance<typeof console.warn>;
 beforeEach(() => {
   warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -544,5 +552,35 @@ describe("SPEC-112 CA-6 no regression over the existing fixtures", () => {
       else if (!file.startsWith("export-local-"))
         expect(warnings(), file).toEqual([]);
     }
+  });
+});
+
+describe("SPEC-112 CA-7 fetch and the raw do not change", () => {
+  it("the capture keeps the whole body, with every row, duplicates included", async () => {
+    const fetch = (async () =>
+      new Response(BODY, {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      })) as typeof globalThis.fetch;
+    const raw = await adapter.fetch?.({
+      now: NOW,
+      competitions: [inline[0].competitionId],
+      matches: [{ ...inline[0], season: "2026-27" }],
+      fetch,
+      userAgent: "marcador.gal (test)",
+    } as Parameters<NonNullable<typeof adapter.fetch>>[0]);
+    expect(raw?.requests).toHaveLength(1);
+    expect(raw?.requests[0].body).toBe(BODY);
+    expect(
+      (JSON.parse(raw?.requests[0].body ?? "{}") as { matches: unknown[] })
+        .matches,
+    ).toHaveLength(2);
+  });
+
+  it("explorer.ts imports only the model and its own folder", () => {
+    const source = readText("src/sources/rfef/explorer.ts");
+    const imports = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
+    for (const from of imports)
+      expect(from).toMatch(/^(zod|\.\.\/\.\.\/model\/index\.ts|\.\/[^/]+)$/);
   });
 });
