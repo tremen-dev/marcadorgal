@@ -15,6 +15,7 @@ import * as client from "./explorer-client.ts";
 import {
   EXPLORER_ENRICHMENT_TIMEOUT_MS,
   EXPLORER_LATE_FILL_MS,
+  enrichMatchesWithGoals,
   LastGoodDays,
 } from "./explorer-enrichment.ts";
 import {
@@ -275,4 +276,87 @@ describe("SPEC-110 CA-3 /, /es and /api/board keep the last good and wait in aft
       expect(src).toMatch(/^ +after,\s*$/m);
     },
   );
+});
+
+describe("SPEC-110 CA-4 only the scorers of the men", () => {
+  it("explorer down after a good read: the men keep their scorers, the women do not come out (D-9, ADR-039)", async () => {
+    const lastGood = new LastGoodDays();
+    const good = await readXornadaBoard(
+      {
+        reader: reader(),
+        explorer: explorer(async (date) => ({ ...DAY, date })),
+        now: NOW,
+        aliases: null,
+        lastGood,
+      },
+      "gl",
+    );
+    expect(good?.matches.map((m) => m.matchId)).toEqual([
+      MEN.matchId,
+      WOMEN_ID,
+    ]);
+
+    const read = readXornadaBoard(
+      {
+        reader: reader(),
+        explorer: explorer(down),
+        now: NOW,
+        aliases: null,
+        lastGood,
+      },
+      "gl",
+    );
+    await vi.advanceTimersByTimeAsync(EXPLORER_ENRICHMENT_TIMEOUT_MS);
+    const out = await read;
+    expect(out?.matches.map((m) => m.matchId)).toEqual([MEN.matchId]);
+    expect(out?.matches[0]?.goals).toEqual(MBAPPE);
+  });
+
+  it.each([
+    ["answers", async (date: string) => ({ ...DAY, date })],
+    ["fails", down],
+    [
+      "answers late",
+      async (date: string) => {
+        await sleep(2500);
+        return { ...DAY, date };
+      },
+    ],
+  ])(
+    "explorer %s: one request per date and read (SPEC-085 CA-5)",
+    async (_name, answer) => {
+      const lastGood = new LastGoodDays();
+      lastGood.set(DATE, DAY.matches);
+      const calls = vi.fn(answer);
+      const read = readXornadaBoard(
+        {
+          reader: reader(),
+          explorer: explorer(calls),
+          now: NOW,
+          aliases: null,
+          lastGood,
+          after: () => {},
+        },
+        "gl",
+      );
+      await vi.advanceTimersByTimeAsync(EXPLORER_LATE_FILL_MS);
+      await read;
+      expect(calls.mock.calls).toEqual([[DATE]]);
+    },
+  );
+
+  it("a row that already has goals of match_goals does not ask explorer, even with a last good (SPEC-094 CA-5)", async () => {
+    const lastGood = new LastGoodDays();
+    lastGood.set(DATE, DAY.matches);
+    const own = [{ team: "away" as const, player: "Vinícius", minute: 30 }];
+    const calls = vi.fn(async (date: string) => ({ ...DAY, date }));
+    const out = await enrichMatchesWithGoals(
+      [{ ...MEN, goals: own } as PublicMatch],
+      calls,
+      null,
+      { lastGood },
+    );
+    expect(calls).not.toHaveBeenCalled();
+    expect(out[0]?.goals).toEqual(own);
+  });
 });
