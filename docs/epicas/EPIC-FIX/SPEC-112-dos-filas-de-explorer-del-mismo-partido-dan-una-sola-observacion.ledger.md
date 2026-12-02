@@ -15,7 +15,7 @@ epica: EPIC-FIX
 <!-- Un CA está ✅ solo cuando Implementado + Test + Verif. aplicables están en verde. Una salvedad se marca ⚠️, nunca ✅. -->
 | CA | Implementado (fichero) | Test (fichero/caso) | Verif. | Estado |
 |---|---|---|---|---|
-| CA-1 | | | | ❌ |
+| CA-1 | `src/sources/rfef/explorer.ts` (`chooseRows`, `rankOf`, `parseRequest`); fixture `src/sources/rfef/fixtures/export/export-2026-12-02-real-sociedad-real-madrid-duplicada.json` + README | `src/sources/rfef/explorer.spec112.test.ts` › «SPEC-112 the fixture» (2) y «CA-1 one observation, the good one» (4: fixture, orden inverso, `lastSeenAt` intercambiados en ambos órdenes, ningún 0-0) | | 🚧 |
 | CA-2 | | | | ❌ |
 | CA-3 | | | | ❌ |
 | CA-4 | | | | ❌ |

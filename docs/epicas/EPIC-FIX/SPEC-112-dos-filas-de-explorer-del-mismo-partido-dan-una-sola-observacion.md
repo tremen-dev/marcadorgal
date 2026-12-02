@@ -2,11 +2,12 @@
 id: SPEC-112
 tipo: spec
 epica: EPIC-FIX
-estado: aprobada
+estado: en-progreso
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-12-02, por: sdd-arquitecto}
   - {estado: aprobada, fecha: 2026-12-02, por: Alberto Fojo}
+  - {estado: en-progreso, fecha: 2026-12-02, por: sdd-implementador}
 ---
 # SPEC-112 — Dos filas de explorer del mismo partido dan una sola observación
 
