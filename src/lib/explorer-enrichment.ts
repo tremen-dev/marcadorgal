@@ -1,5 +1,5 @@
 import type { AliasFile, PublicGoal, PublicMatch } from "../model/index.ts";
-import { withDeadline as deadline } from "./deadline.ts";
+import { DeadlineError, withDeadline as deadline } from "./deadline.ts";
 import { type DayMatchesResponse, getDayMatches } from "./explorer-client.ts";
 import {
   candidateOf,
@@ -96,7 +96,63 @@ export function toMadridDate(isoInstant: string): string {
  */
 export const EXPLORER_ENRICHMENT_TIMEOUT_MS = 2000;
 
-export type EnrichmentOptions = { timeoutMs?: number };
+/**
+ * SPEC-110 CA-2 (H-2): the last good answer of each date, in the memory of
+ * this instance, for the dates the board mixes (two weeks at most). Each
+ * good answer replaces the one before; a failure is never kept. Full, the
+ * date used longest ago leaves.
+ */
+export const EXPLORER_LAST_GOOD_DATES = 8;
+
+export class LastGoodDays {
+  private readonly days = new Map<string, ExplorerRow[]>();
+
+  constructor(private readonly max: number = EXPLORER_LAST_GOOD_DATES) {}
+
+  get(date: string): ExplorerRow[] | undefined {
+    const rows = this.days.get(date);
+    if (rows !== undefined) this.touch(date, rows);
+    return rows;
+  }
+
+  set(date: string, rows: ExplorerRow[]): void {
+    this.touch(date, rows);
+    while (this.days.size > this.max) {
+      const oldest = this.days.keys().next().value as string;
+      this.days.delete(oldest);
+    }
+  }
+
+  dates(): string[] {
+    return [...this.days.keys()];
+  }
+
+  // A Map iterates in insertion order: the last used goes to the end.
+  private touch(date: string, rows: ExplorerRow[]): void {
+    this.days.delete(date);
+    this.days.set(date, rows);
+  }
+}
+
+export type EnrichmentOptions = {
+  timeoutMs?: number;
+  // SPEC-110 CA-2: without it, nothing is kept and a failure has no fallback.
+  lastGood?: LastGoodDays;
+};
+
+// The rows of a good answer, or a throw: an invalid body is a failure.
+async function dayRows(
+  answer: Promise<DayMatchesResponse>,
+): Promise<ExplorerRow[]> {
+  const day = await answer;
+  if (!Array.isArray(day?.matches))
+    throw new Error("[explorer-enrichment] the export has no matches array");
+  return day.matches;
+}
+
+const isTimeout = (e: unknown): boolean =>
+  e instanceof DeadlineError ||
+  (e instanceof Error && e.name === "TimeoutError");
 
 /**
  * Enriquece os partidos de PublicMatch cos goles procedentes da API Explorer.
@@ -143,16 +199,28 @@ export async function enrichMatchesWithGoals(
   // Todas as filas de cada día, con ou sen goles: a ambigüidade mírase sobre
   // todas (SPEC-070 CA-5), non só sobre as que traen goles.
   const rowsByDate = new Map<string, ExplorerRow[]>();
-  const results = await Promise.allSettled(
-    dates.map((date) =>
-      deadline(fetchDay(date), timeoutMs, "explorer-enrichment"),
-    ),
+  const lastGood = options.lastGood;
+  await Promise.all(
+    dates.map(async (date) => {
+      const started = Date.now();
+      try {
+        const rows = await deadline(
+          dayRows(fetchDay(date)),
+          timeoutMs,
+          "explorer-enrichment",
+        );
+        lastGood?.set(date, rows);
+        rowsByDate.set(date, rows);
+      } catch (e) {
+        // SPEC-110 CA-1: one line per failed date; CA-2: its last good rows.
+        const fallback = lastGood?.get(date);
+        console.warn(
+          `[explorer-enrichment] fecha=${date} motivo=${isTimeout(e) ? "timeout" : "error"} ms=${Date.now() - started} respaldo=${fallback === undefined ? "ninguno" : "ultima-buena"}`,
+        );
+        if (fallback !== undefined) rowsByDate.set(date, fallback);
+      }
+    }),
   );
-  results.forEach((res, i) => {
-    if (res.status === "fulfilled" && Array.isArray(res.value?.matches)) {
-      rowsByDate.set(dates[i] as string, res.value.matches);
-    }
-  });
 
   if (rowsByDate.size === 0) {
     return matches;
