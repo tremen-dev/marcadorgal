@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { PublicMatch } from "@/model";
+import {
+  BAR_ATM_ID,
+  primeraIndex,
+  RSO_RMA_ID,
+} from "./fixtures/primera-2026-12-02";
 import type { XornadaIndexEntry } from "./row";
 import { readHome, readWeekPage } from "./week-read";
 
@@ -117,5 +122,30 @@ describe("SPEC-027 readWeekPage", () => {
     expect(await readWeekPage(reader, "2026-10-17", "gl", now)).toEqual({
       kind: "unavailable",
     });
+  });
+});
+
+// SPEC-111 CA-8: / and /api/board read through readHome; on 2026-12-02 it
+// asks for J15 and the two J23 matches played that day (CA-1).
+describe("SPEC-111 CA-8 readHome with another round played today", () => {
+  it("asks for the whole J15 + RSO–RMA + BAR–ATM", async () => {
+    const primera = primeraIndex("live", "scheduled");
+    const asked: string[][] = [];
+    const reader = {
+      index: async () => primera,
+      matches: async (ids: readonly string[]) => {
+        asked.push([...ids]);
+        return [];
+      },
+    };
+    await readHome(reader, "2026-12-02T19:00:00Z", "gl");
+    expect(asked).toHaveLength(1);
+    expect([...asked[0]].sort()).toEqual(
+      [
+        ...primera.filter((e) => e.round === 15).map((e) => e.matchId),
+        RSO_RMA_ID,
+        BAR_ATM_ID,
+      ].sort(),
+    );
   });
 });
