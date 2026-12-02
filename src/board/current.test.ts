@@ -189,7 +189,8 @@ describe("SPEC-020 CA-5 readCurrentXornada", () => {
 // today (civil date of Europe/Madrid), whatever their state. Real case: the
 // index of Primera on 2026-12-02 (fixture), J23 brought forward that day.
 describe("SPEC-111 CA-1 currentXornada: another round played today", () => {
-  const ids = (out: XornadaIndexEntry[]) => out.map((e) => e.matchId).sort();
+  const ids = (out: XornadaIndexEntry[]) =>
+    out.map((e): string => e.matchId).sort();
   const j15 = (index: XornadaIndexEntry[]) =>
     index.filter((e) => e.round === 15).map((e) => e.matchId);
 

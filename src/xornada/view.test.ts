@@ -593,3 +593,69 @@ describe("SPEC-041 CA-3 the row carries homeScoredAt and awayScoredAt", () => {
     });
   });
 });
+
+// SPEC-111 CA-3 (H-1): a block per distinct round, rows by kickoff in each;
+// first the block of `round`, then the rest by round number ascending.
+// `round`, `rows`, `liveCount` and the total do not change.
+describe("SPEC-111 CA-3 buildXornada blocks by round", () => {
+  const J15 = [
+    "2026-12-04T20:00:00Z",
+    "2026-12-05T13:00:00Z",
+    "2026-12-05T15:15:00Z",
+    "2026-12-05T17:30:00Z",
+    "2026-12-05T20:00:00Z",
+    "2026-12-06T13:00:00Z",
+    "2026-12-06T15:15:00Z",
+    "2026-12-06T17:30:00Z",
+    "2026-12-06T20:00:00Z",
+    "2026-12-07T20:00:00Z",
+  ].map((kickoff, i) => match({ id: `j15-${i}`, round: 15, kickoff }));
+  const barAtm = match({
+    id: "j23-bar-atm",
+    round: 23,
+    kickoff: "2026-12-02T20:30:00Z",
+  });
+  const rsoRma = match({
+    id: "j23-rso-rma",
+    round: 23,
+    kickoff: "2026-12-02T18:00:00Z",
+    status: "live",
+  });
+  const ids = (rows: { matchId: string }[]) => rows.map((r) => r.matchId);
+
+  it("J15 + RSO–RMA live + BAR–ATM → blocks [15 (10), 23 (RSO–RMA, BAR–ATM)]", () => {
+    const [c] = buildXornada([barAtm, ...J15, rsoRma]);
+    expect(c.round).toBe(15);
+    expect(c.rows).toHaveLength(12);
+    expect(ids(c.rows)).toEqual([
+      "j23-rso-rma",
+      "j23-bar-atm",
+      ...J15.map((m) => m.matchId),
+    ]);
+    expect(c.liveCount).toBe(1);
+    expect(c.blocks.map((b) => b.round)).toEqual([15, 23]);
+    expect(ids(c.blocks[0].rows)).toEqual(J15.map((m) => m.matchId));
+    expect(ids(c.blocks[1].rows)).toEqual(["j23-rso-rma", "j23-bar-atm"]);
+    expect(c.blocks.flatMap((b) => b.rows)).toHaveLength(c.rows.length);
+  });
+
+  it("with a postponed J10 match added → blocks [15, 10, 23]", () => {
+    const j10 = match({
+      id: "j10-postponed",
+      round: 10,
+      kickoff: "2026-12-03T19:00:00Z",
+      status: "postponed",
+    });
+    const [c] = buildXornada([j10, barAtm, ...J15, rsoRma]);
+    expect(c.round).toBe(15);
+    expect(c.rows).toHaveLength(13);
+    expect(c.blocks.map((b) => b.round)).toEqual([15, 10, 23]);
+    expect(ids(c.blocks[1].rows)).toEqual(["j10-postponed"]);
+  });
+
+  it("a competition of a single round → one block equal to rows", () => {
+    const [c] = buildXornada([...J15].reverse());
+    expect(c.blocks).toHaveLength(1);
+    expect(c.blocks[0]).toEqual({ round: 15, rows: c.rows });
+  });
+});
