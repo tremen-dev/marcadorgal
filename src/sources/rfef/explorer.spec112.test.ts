@@ -391,3 +391,158 @@ describe("SPEC-112 CA-2 a one-line warning", () => {
     expect(warnings()).toEqual([]);
   });
 });
+
+describe("SPEC-112 CA-5 readings: one pair per matchId and request (SPEC-093 CA-3)", () => {
+  it("the fixture gives one reading, at A's lastSeenAt", () => {
+    expect(ParseResult.parse(adapter.parse(capture([BODY]))).readings).toEqual([
+      { matchId: MATCH_ID, readAt: A.lastSeenAt },
+    ]);
+    expect(parseRows([B, A]).readings).toEqual([
+      { matchId: MATCH_ID, readAt: A.lastSeenAt },
+    ]);
+  });
+
+  it("when the chosen row is SCHEDULED: one reading, at its lastSeenAt", () => {
+    const scheduled = {
+      ...B,
+      estado: "SCHEDULED",
+      golesLocal: null,
+      golesVisitante: null,
+    };
+    const result = parseRows([
+      { ...scheduled, lastSeenAt: T_OLD },
+      { ...scheduled, lastSeenAt: T_NEW },
+    ]);
+    expect(result.readings).toEqual([{ matchId: MATCH_ID, readAt: T_NEW }]);
+    expect(result.observations).toEqual([]);
+  });
+
+  it("when the chosen row is skipped: one reading, at its lastSeenAt, not the newer SCHEDULED's", () => {
+    const skipped = { ...A, golesLocal: null, lastSeenAt: T_OLD };
+    const scheduled = {
+      ...B,
+      estado: "SCHEDULED",
+      golesLocal: null,
+      golesVisitante: null,
+      lastSeenAt: T_NEW,
+    };
+    const result = parseRows([scheduled, skipped]);
+    expect(result.readings).toEqual([{ matchId: MATCH_ID, readAt: T_OLD }]);
+    expect(result.skipped).toHaveLength(1);
+  });
+
+  it("one pair per request: two requests of the same export give two", () => {
+    expect(
+      ParseResult.parse(adapter.parse(capture([BODY, BODY]))).readings,
+    ).toEqual([
+      { matchId: MATCH_ID, readAt: A.lastSeenAt },
+      { matchId: MATCH_ID, readAt: A.lastSeenAt },
+    ]);
+  });
+});
+
+// SPEC-112 CA-6: main reads every row on its own, with no state between rows
+// (parseRequest of main is a loop over the rows), so what main gives for an
+// export is the concatenation of what it gives for each row alone; and a
+// lone row goes through this code exactly as through main's. The calendar
+// is the frozen one of explorer.test.ts (SPEC-078).
+const FIVE = [
+  "primera-division",
+  "segunda-division",
+  "primera-rfef-g1",
+  "segunda-rfef-g1",
+  "tercera-rfef-g1",
+];
+const frozenCalendar: DeclaredFixture[] = FIVE.flatMap((competition) => {
+  const file = readJson(`${FROZEN}/calendario-2026-27/${competition}.json`) as {
+    matches: { round: number; kickoff: string; home: string; away: string }[];
+  };
+  return file.matches.map(
+    (m) =>
+      ({
+        id: `${competition}-2026-27-j${m.round}-${m.home}-${m.away}`,
+        competitionId: competition,
+        round: m.round,
+        kickoff: m.kickoff,
+        homeTeamId: m.home,
+        awayTeamId: m.away,
+      }) as DeclaredFixture,
+  );
+});
+const frozen = adapterWith(frozenCalendar);
+const EXISTING = readdirSync(new URL(`${EXPORT_DIR}/`, root))
+  .filter(
+    (f) => f.startsWith("export-") && f.endsWith(".json") && f !== FIXTURE,
+  )
+  .sort();
+
+const perRow = (body: string) => {
+  const { exportedAt, date, matches } = JSON.parse(body) as {
+    exportedAt: string;
+    date: string;
+    matches: unknown[];
+  };
+  const parts = matches.map((m) =>
+    ParseResult.parse(
+      frozen.parse(
+        capture([JSON.stringify({ exportedAt, date, matches: [m] })]),
+      ),
+    ),
+  );
+  return {
+    observations: parts.flatMap((p) => p.observations),
+    unresolved: parts.flatMap((p) => p.unresolved),
+    skipped: parts.flatMap((p) => p.skipped),
+    // The resolved MatchId of each row (undefined when it does not resolve).
+    ids: parts.map((p) => p.readings?.[0]?.matchId),
+    observed: parts.map((p) => p.observations.length > 0),
+  };
+};
+
+describe("SPEC-112 CA-6 no regression over the existing fixtures", () => {
+  it("there are existing export fixtures to compare", () => {
+    expect(EXISTING.length).toBeGreaterThanOrEqual(15);
+    expect(EXISTING).toContain("export-local-2026-11-01.json");
+  });
+
+  it.each(EXISTING)(
+    "%s: observations, unresolved and skipped as main; readings cover the same matchIds, one each; one warning per duplicated pair",
+    (file) => {
+      const body = readText(`${EXPORT_DIR}/${file}`);
+      const main = perRow(body);
+      // Stop condition of CA-6: two rows of a match that both observe.
+      const groups = new Map<string, number[]>();
+      for (const [i, id] of main.ids.entries())
+        if (id !== undefined) groups.set(id, [...(groups.get(id) ?? []), i]);
+      const duplicated = [...groups].filter(([, rows]) => rows.length > 1);
+      for (const [, rows] of duplicated)
+        expect(rows.filter((i) => main.observed[i]).length).toBeLessThan(2);
+
+      warn.mockClear();
+      const result = ParseResult.parse(frozen.parse(capture([body])));
+      expect(result.requestErrors).toEqual([]);
+      expect(result.observations).toEqual(main.observations);
+      expect(result.unresolved).toEqual(main.unresolved);
+      expect(result.skipped).toEqual(main.skipped);
+      const readIds = (result.readings ?? []).map((r) => r.matchId);
+      expect(new Set(readIds).size).toBe(readIds.length);
+      expect([...readIds].sort()).toEqual([...groups.keys()].sort());
+      expect(warnings()).toHaveLength(duplicated.length);
+      for (const [id, rows] of duplicated)
+        expect(warnings()).toContainEqual(
+          expect.stringContaining(`matchId=${id} filas=${rows.length} `),
+        );
+    },
+  );
+
+  it("the local 11-01 capture has resolved pairs (SCHEDULED + a row with a state), one warning each; the deployed captures have none", () => {
+    for (const file of EXISTING) {
+      warn.mockClear();
+      frozen.parse(capture([readText(`${EXPORT_DIR}/${file}`)]));
+      if (file === "export-local-2026-11-01.json")
+        expect(warnings().length).toBeGreaterThan(0);
+      else if (!file.startsWith("export-local-"))
+        expect(warnings(), file).toEqual([]);
+    }
+  });
+});

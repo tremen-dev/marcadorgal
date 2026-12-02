@@ -16,11 +16,11 @@ epica: EPIC-FIX
 | CA | Implementado (fichero) | Test (fichero/caso) | Verif. | Estado |
 |---|---|---|---|---|
 | CA-1 | `src/sources/rfef/explorer.ts` (`chooseRows`, `rankOf`, `parseRequest`); fixture `src/sources/rfef/fixtures/export/export-2026-12-02-real-sociedad-real-madrid-duplicada.json` + README | `src/sources/rfef/explorer.spec112.test.ts` › «SPEC-112 the fixture» (2) y «CA-1 one observation, the good one» (4: fixture, orden inverso, `lastSeenAt` intercambiados en ambos órdenes, ningún 0-0) | | ❌ |
-| CA-2 | | | | ❌ |
+| CA-2 | `src/sources/rfef/explorer.ts` (`duplicateRowsLine`, `console.warn` en `chooseRows`) | `explorer.spec112.test.ts` › «CA-2 a one-line warning» (4: línea exacta del fixture; posiciones y `elegida`; una por partido y petición, `filas=3`; partido único sin aviso) y «CA-6» (avisos = pares resueltos en cada fixture; ninguno en los desplegados) | | ❌ |
 | CA-3 | `src/sources/rfef/explorer.ts` (`rankOf`: seis claves en orden; `isWithoutLive`, `CLOSING`; `chooseRows`) | `explorer.spec112.test.ts` › «CA-3 the rule of choice» (1a, 1b, 2 ×3, 3 ×3 estados de cierre, 4, 5, 6); 1–5 con las dos permutaciones (`bothOrders`). Mutación: neutralizar cada clave 1–5 rompe su caso (ver handoff) | | ❌ |
 | CA-4 | `src/sources/rfef/explorer.ts` (misma regla) | `explorer.spec112.test.ts` › «CA-4 different states» (3 casos, ambos órdenes) | | ❌ |
-| CA-5 | | | | ❌ |
-| CA-6 | | | | ❌ |
+| CA-5 | `src/sources/rfef/explorer.ts` (`parseRequest`: lectura solo de la fila elegida) | `explorer.spec112.test.ts` › «CA-5 readings» (4: fixture en ambos órdenes, elegida `SCHEDULED`, elegida `skipped` frente a `SCHEDULED` más reciente, una por petición) | | ❌ |
+| CA-6 | `src/sources/rfef/explorer.ts` (sin cambio para filas únicas) | `explorer.spec112.test.ts` › «CA-6 no regression» (`it.each` sobre los 16 `export-*.json` existentes contra la concatenación fila a fila, que es lo que da `main`; + pares de `export-local-2026-11-01.json`). Cotejo directo contra `main` en el handoff | | ❌ |
 | CA-7 | | | | ❌ |
 
 ## Veredicto del verificador
