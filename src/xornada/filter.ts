@@ -60,6 +60,15 @@ export function rowMatches(row: FilterableRow, state: XornadaState): boolean {
   return true;
 }
 
+// SPEC-111 CA-5: the head of a block of another round shows while the state
+// leaves at least one of its rows.
+export function roundBlockShown(
+  rows: readonly FilterableRow[],
+  state: XornadaState,
+): boolean {
+  return rows.some((row) => rowMatches(row, state));
+}
+
 export type FilterCounts = { all: number; live: number; finished: number };
 
 // The number of each pill, over the chosen day or the whole xornada (CA-3).
