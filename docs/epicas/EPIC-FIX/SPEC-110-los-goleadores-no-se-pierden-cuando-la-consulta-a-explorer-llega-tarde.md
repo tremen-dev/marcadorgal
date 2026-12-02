@@ -2,11 +2,12 @@
 id: SPEC-110
 tipo: spec
 epica: EPIC-FIX
-estado: aprobada
+estado: en-progreso
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-12-02, por: sdd-arquitecto}
   - {estado: aprobada, fecha: 2026-12-02, por: Alberto Fojo}
+  - {estado: en-progreso, fecha: 2026-12-02, por: sdd-implementador}
 ---
 # SPEC-110 — Los goleadores no se pierden cuando la consulta a explorer llega tarde
 
