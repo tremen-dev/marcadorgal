@@ -8,8 +8,8 @@ import type {
   MatchId,
   PublicMatch,
 } from "../model/index.ts";
-import type { DayMatchesResponse } from "./explorer-client.ts";
 import { squareGoals } from "../xornada/scorers.ts";
+import type { DayMatchesResponse } from "./explorer-client.ts";
 import {
   EXPLORER_ENRICHMENT_TIMEOUT_MS,
   EXPLORER_LAST_GOOD_DATES,
@@ -108,12 +108,15 @@ describe("SPEC-110 CA-1 the failure leaves a trace", () => {
       "invalid body",
       () => Promise.resolve({ date: DATE } as unknown as DayMatchesResponse),
     ],
-  ])("error (%s) without a last good: one line, motivo=error, respaldo=ninguno", async (_name, fetcher) => {
-    await read(fetcher);
-    expect(lines()).toEqual([
-      `[explorer-enrichment] fecha=${DATE} motivo=error ms=0 respaldo=ninguno`,
-    ]);
-  });
+  ])(
+    "error (%s) without a last good: one line, motivo=error, respaldo=ninguno",
+    async (_name, fetcher) => {
+      await read(fetcher);
+      expect(lines()).toEqual([
+        `[explorer-enrichment] fecha=${DATE} motivo=error ms=0 respaldo=ninguno`,
+      ]);
+    },
+  );
 
   it("timeout with a last good: respaldo=ultima-buena", async () => {
     const lastGood = new LastGoodDays();
