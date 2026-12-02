@@ -349,3 +349,45 @@ describe("SPEC-112 CA-4 different states", () => {
       ]);
   });
 });
+
+describe("SPEC-112 CA-2 a one-line warning", () => {
+  const LINE =
+    "[rfef-explorer] filas-duplicadas" +
+    ` matchId=${MATCH_ID} filas=2 elegida=0` +
+    " | 0:codActa=null estado=LIVE_PROVISIONAL marcador=0-4 min=88 descanso=no proveedor=espn lastSeenAt=2026-12-02T19:43:12.208Z" +
+    " | 1:codActa=null estado=LIVE_PROVISIONAL marcador=0-0 min=- descanso=no proveedor=rfef lastSeenAt=2026-12-02T19:45:09.412Z";
+
+  it("the fixture writes exactly one console.warn, the exact line", () => {
+    adapter.parse(capture([BODY]));
+    expect(warnings()).toEqual([LINE]);
+  });
+
+  it("each row keeps its position in the export; elegida is the chosen one's", () => {
+    const { liveProvider: _, ...noProvider } = B;
+    parseRows([
+      { ...noProvider, codActa: ACTA, halfTime: true },
+      { ...A, estado: "SCHEDULED", golesLocal: null, golesVisitante: null },
+    ]);
+    expect(warnings()).toEqual([
+      "[rfef-explorer] filas-duplicadas" +
+        ` matchId=${MATCH_ID} filas=2 elegida=0` +
+        ` | 0:codActa=${ACTA} estado=LIVE_PROVISIONAL marcador=0-0 min=- descanso=si proveedor=- lastSeenAt=${B.lastSeenAt}` +
+        ` | 1:codActa=null estado=SCHEDULED marcador=null min=88 descanso=no proveedor=espn lastSeenAt=${A.lastSeenAt}`,
+    ]);
+  });
+
+  it("one line per duplicated match and request: two requests, two lines; three rows, filas=3", () => {
+    adapter.parse(capture([BODY, BODY]));
+    expect(warnings()).toEqual([LINE, LINE]);
+    warn.mockClear();
+    parseRows([B, A, { ...B, lastSeenAt: A.lastSeenAt }]);
+    expect(warnings()).toHaveLength(1);
+    expect(warnings()[0]).toMatch(/ filas=3 elegida=1 \| 0:.* \| 1:.* \| 2:/);
+  });
+
+  it("a match that comes once writes nothing", () => {
+    parseRows([A]);
+    parseRows([B]);
+    expect(warnings()).toEqual([]);
+  });
+});

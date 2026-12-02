@@ -260,6 +260,38 @@ const byRank = (a: number[], b: number[]): number => {
   return 0;
 };
 
+// SPEC-112 CA-2: the trace of a duplicated match, one line, one section
+// per row; i is the position of the row in the export.
+function duplicateRowsLine(
+  matchId: string,
+  rows: readonly ExplorerMatch[],
+  indexes: readonly number[],
+  chosen: number,
+): string {
+  const sections = indexes.map((i) => {
+    const r = rows[i];
+    const score =
+      r.golesLocal === null || r.golesVisitante === null
+        ? "null"
+        : `${r.golesLocal}-${r.golesVisitante}`;
+    const minute =
+      r.minute === undefined || r.minute === null ? "-" : String(r.minute);
+    return [
+      `${i}:codActa=${r.codActa ?? "null"}`,
+      `estado=${r.estado}`,
+      `marcador=${score}`,
+      `min=${minute}`,
+      `descanso=${r.halfTime === true ? "si" : "no"}`,
+      `proveedor=${r.liveProvider ?? "-"}`,
+      `lastSeenAt=${r.lastSeenAt}`,
+    ].join(" ");
+  });
+  return [
+    `[rfef-explorer] filas-duplicadas matchId=${matchId} filas=${indexes.length} elegida=${chosen}`,
+    ...sections,
+  ].join(" | ");
+}
+
 // The index of the row read for each MatchId of a request (SPEC-112): the
 // only one when the match comes once, the first by rank when it repeats.
 function chooseRows(
@@ -280,6 +312,8 @@ function chooseRows(
       .map((i) => ({ i, rank: rankOf(rows[i], kickoff, i) }))
       .sort((a, b) => byRank(a.rank, b.rank));
     chosen.set(matchId, first.i);
+    if (indexes.length > 1)
+      console.warn(duplicateRowsLine(matchId, rows, indexes, first.i));
   }
   return chosen;
 }
