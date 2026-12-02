@@ -138,3 +138,21 @@ describe("SPEC-024 boardEtag", () => {
     expect(notModified.status).toBe(304);
   });
 });
+
+// SPEC-111 CA-8: /api/board keeps its shape and its cache directives; only
+// which matches it carries changes, and the ETag of the body follows that.
+describe("SPEC-111 CA-8 the board with another round played today", () => {
+  it("same { matches } and Cache-Control; the ETag follows the membership", async () => {
+    const other = {
+      ...match,
+      matchId: "real-sociedad-real-madrid-2026-12-02",
+      round: 23,
+    } as PublicMatch;
+    const a = await boardResponse(read([match]), NOW, null);
+    const b = await boardResponse(read([match, other]), NOW, null);
+    expect(Object.keys(JSON.parse(await b.text()))).toEqual(["matches"]);
+    expect(b.headers.get("cache-control")).toBe(BOARD_CACHE_CONTROL);
+    expect(a.headers.get("cache-control")).toBe(BOARD_CACHE_CONTROL);
+    expect(a.headers.get("etag")).not.toBe(b.headers.get("etag"));
+  });
+});

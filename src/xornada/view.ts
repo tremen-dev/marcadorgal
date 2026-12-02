@@ -75,7 +75,12 @@ export type XornadaCompetition = {
   liveCount: number;
   // Every row, by kickoff (SPEC-033 CA-1). SPEC-040 CA-1: no day groups.
   rows: XornadaRow[];
+  // SPEC-111 CA-3 (H-1): the same rows, a block per distinct round, by
+  // kickoff in each; first the block of `round`, then the rest by round.
+  blocks: XornadaBlock[];
 };
+
+export type XornadaBlock = { round: number; rows: XornadaRow[] };
 
 // SPEC-040 CA-1: «sáb 11 out», resolved by the components.
 export type RowDate = Pick<
@@ -201,20 +206,40 @@ export function buildXornada(
   return [...byCompetition.values()]
     .map((group) => {
       const [first] = group;
-      const rows = [...group].sort(compareMatches).map(rowOf);
+      const sorted = [...group].sort(compareMatches);
+      const rows = sorted.map(rowOf);
+      const round = roundOf(group);
       return {
         competitionId: first.competitionId,
         name: first.competitionName,
         tier: first.tier,
-        round: roundOf(group),
+        round,
         liveCount: group.filter((m) => m.status === "live").length,
         rows,
+        blocks: blocksOf(sorted, rows, round),
       };
     })
     .sort(
       (a, b) =>
         a.tier - b.tier || compareText(a.competitionId, b.competitionId),
     );
+}
+
+// The rows of `sorted` (same order) grouped by round, `round` first.
+function blocksOf(
+  sorted: readonly PublicMatch[],
+  rows: readonly XornadaRow[],
+  round: number,
+): XornadaBlock[] {
+  const byRound = new Map<number, XornadaRow[]>();
+  sorted.forEach((m, i) => {
+    const list = byRound.get(m.round) ?? [];
+    list.push(rows[i]);
+    byRound.set(m.round, list);
+  });
+  return [...byRound]
+    .sort(([a], [b]) => (a === round ? -1 : b === round ? 1 : a - b))
+    .map(([n, list]) => ({ round: n, rows: list }));
 }
 
 function roundOf(group: PublicMatch[]): number {

@@ -181,6 +181,7 @@ a.weekArrow:focus-visible {
 .empty[hidden],
 .legend[hidden],
 .livePill[hidden],
+.roundBlock[hidden],
 .headTotal[hidden] {
   display: none;
 }
@@ -575,6 +576,20 @@ section.competition[data-user-hidden="true"] {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* SPEC-111 CA-4: the head of a block of another round, «xornada 23». Text
+   only, the voice of the summary's round (D-8). */
+.roundBlockHead {
+  margin: 0;
+  padding: 6px 14px 4px;
+  background: var(--bg-subtle);
+  border-bottom: var(--hairline) solid var(--line);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--fg-dim);
 }
 
 /* Margin · (team, score) × 2. The design's 50px margin grows to 72px because

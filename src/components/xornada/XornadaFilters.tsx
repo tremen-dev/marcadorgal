@@ -14,6 +14,7 @@ import {
   formatCount,
   fragmentOf,
   parseFragment,
+  roundBlockShown,
   rowMatches,
   toggleDay,
   withFilter,
@@ -55,6 +56,13 @@ function apply(root: HTMLElement, state: XornadaState): void {
     day: el.dataset.day ?? "",
   }));
   for (const row of rows) row.el.hidden = !rowMatches(row, state);
+  // SPEC-111 CA-5: a block of another round goes with its rows (its head
+  // with them) and comes back with them.
+  for (const block of root.querySelectorAll<HTMLElement>("[data-round-block]"))
+    block.hidden = !roundBlockShown(
+      rows.filter(({ el }) => block.contains(el)),
+      state,
+    );
 
   const sections: { userHidden: boolean; anyMatch: boolean }[] = [];
   for (const section of root.querySelectorAll<HTMLElement>(

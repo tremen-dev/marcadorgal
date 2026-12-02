@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { MatchStatus } from "@/model";
 import { currentXornada, readCurrentXornada, seasonOf } from "./current";
+import {
+  BAR_ATM_ID,
+  primeraIndex,
+  RSO_RMA_ID,
+} from "./fixtures/primera-2026-12-02";
 import type { XornadaIndexEntry } from "./row";
 
 // SPEC-020 CA-5 (H-1, H-2): per competition, the round of currentRound
@@ -177,5 +182,96 @@ describe("SPEC-020 CA-5 readCurrentXornada", () => {
         ].map((e) => e.matchId),
       ],
     ]);
+  });
+});
+
+// SPEC-111 CA-1 (H-2): plus the matches of other rounds whose kickoff falls
+// today (civil date of Europe/Madrid), whatever their state. Real case: the
+// index of Primera on 2026-12-02 (fixture), J23 brought forward that day.
+describe("SPEC-111 CA-1 currentXornada: another round played today", () => {
+  const ids = (out: XornadaIndexEntry[]) =>
+    out.map((e): string => e.matchId).sort();
+  const j15 = (index: XornadaIndexEntry[]) =>
+    index.filter((e) => e.round === 15).map((e) => e.matchId);
+
+  it.each([
+    ["2026-12-02T17:00:00Z", "scheduled", "scheduled"],
+    ["2026-12-02T19:00:00Z", "live", "scheduled"],
+    ["2026-12-02T22:30:00Z", "finished", "finished"],
+  ] as const)(
+    "%s (RSO–RMA %s, BAR–ATM %s) → the whole J15 + RSO–RMA + BAR–ATM",
+    (now, rso, bar) => {
+      const index = primeraIndex(rso, bar);
+      expect(ids(currentXornada(index, now))).toEqual(
+        [...j15(index), RSO_RMA_ID, BAR_ATM_ID].sort(),
+      );
+    },
+  );
+
+  it("00:30 of the 3rd in Madrid, both finished → only J15", () => {
+    const index = primeraIndex("finished", "finished");
+    expect(ids(currentXornada(index, "2026-12-02T23:30:00Z"))).toEqual(
+      j15(index).sort(),
+    );
+  });
+
+  it("postponed and suspended of another round with kickoff today come in", () => {
+    const index = primeraIndex("postponed", "suspended");
+    const out = ids(currentXornada(index, "2026-12-02T21:00:00Z"));
+    expect(out).toContain(RSO_RMA_ID);
+    expect(out).toContain(BAR_ATM_ID);
+  });
+
+  it("a scheduled match of another round tomorrow does not come in", () => {
+    const index = primeraIndex("scheduled", "scheduled", {
+      bar: "2026-12-03T20:30:00Z",
+    });
+    const out = ids(currentXornada(index, "2026-12-02T17:00:00Z"));
+    expect(out).toContain(RSO_RMA_ID);
+    expect(out).not.toContain(BAR_ATM_ID);
+  });
+
+  it.each([
+    ["2026-12-01T23:30:00Z", true],
+    ["2026-12-02T23:30:00Z", false],
+  ] as const)(
+    "edge of the civil date: kickoff %s is today on the 2nd → %s",
+    (kickoff, today) => {
+      const index = primeraIndex("finished", "scheduled", { rso: kickoff });
+      const out = ids(currentXornada(index, "2026-12-02T12:00:00Z"));
+      expect(out.includes(RSO_RMA_ID)).toBe(today);
+    },
+  );
+
+  it("is pure: the same index and now, the same selection", () => {
+    const index = primeraIndex("live", "scheduled");
+    const copy = structuredClone(index);
+    const a = currentXornada(index, "2026-12-02T19:00:00Z");
+    const b = currentXornada(index, "2026-12-02T19:00:00Z");
+    expect(a).toEqual(b);
+    expect(index).toEqual(copy);
+  });
+});
+
+// SPEC-111 CA-2 (SPEC-020 H-2): a live match of yesterday stays while live.
+describe("SPEC-111 CA-2 currentXornada: a live match of yesterday", () => {
+  const yesterday = { rso: "2026-12-02T22:45:00Z" };
+  const now = "2026-12-03T00:10:00Z";
+
+  it("stays while it is live", () => {
+    const out = currentXornada(
+      primeraIndex("live", "finished", yesterday),
+      now,
+    );
+    expect(out.map((e) => e.matchId)).toContain(RSO_RMA_ID);
+  });
+
+  it("goes once finished (it is no longer today's)", () => {
+    const out = currentXornada(
+      primeraIndex("finished", "finished", yesterday),
+      now,
+    );
+    expect(out.map((e) => e.matchId)).not.toContain(RSO_RMA_ID);
+    expect(out.map((e) => e.matchId)).not.toContain(BAR_ATM_ID);
   });
 });

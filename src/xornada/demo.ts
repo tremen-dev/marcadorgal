@@ -236,6 +236,15 @@ const RAW: unknown[] = [
     team("Real Sociedad"),
     scheduled(),
   ),
+  // SPEC-111 CA-7: a match of another round played this Saturday, under
+  // its own round in the card (CA-4).
+  demoMatch(
+    { ...PRIMERA, round: 12 },
+    "2026-10-03T19:00:00Z",
+    team("FC Barcelona", "Barcelona"),
+    team("Atlético de Madrid", "Atlético"),
+    scheduled(),
+  ),
 
   demoMatch(
     SEGUNDA_RFEF,

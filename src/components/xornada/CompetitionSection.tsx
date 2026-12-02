@@ -1,7 +1,11 @@
 import { Fragment } from "react";
 import { SHOW_TABLE_LINK } from "@/app/config";
 import { type Locale, t } from "@/i18n";
-import type { XornadaCompetition, XornadaDay } from "@/xornada/view";
+import type {
+  XornadaCompetition,
+  XornadaDay,
+  XornadaRow,
+} from "@/xornada/view";
 import { CountLabel } from "./CountLabel";
 import { competitionNameSegments } from "./competition-name";
 import { liveCountTemplates, matchCountTemplates } from "./labels";
@@ -39,6 +43,18 @@ export function CompetitionSection({
   const { competitionId } = competition;
   const today = days.find((d) => d.today)?.date ?? null;
   const headingId = `competition-${competitionId}`;
+  const rowOf = (row: XornadaRow) => (
+    <MatchRow
+      key={row.matchId}
+      row={row}
+      locale={locale}
+      age={ages?.get(row.matchId) ?? null}
+      today={row.day === today}
+      recentGoal={recentGoal}
+    />
+  );
+  const [main, ...others] = competition.blocks;
+  const first = main?.rows ?? competition.rows;
   return (
     <section
       id={sectionId(competitionId)}
@@ -139,20 +155,26 @@ export function CompetitionSection({
             </a>
           </div>
         )}
-        {/* SPEC-040 CA-2 (replaces SPEC-033 CA-2): one list, no day
-            headers; every row says its own date. */}
-        <ul className={styles.rows}>
-          {competition.rows.map((row) => (
-            <MatchRow
-              key={row.matchId}
-              row={row}
-              locale={locale}
-              age={ages?.get(row.matchId) ?? null}
-              today={row.day === today}
-              recentGoal={recentGoal}
-            />
-          ))}
-        </ul>
+        {/* SPEC-040 CA-2 (replaces SPEC-033 CA-2): no day headers; every
+            row says its own date. SPEC-111 CA-4: one list per block of
+            round; the first is the round of the summary, every other one
+            opens with its own head, text only (D-8). One block, one list. */}
+        <ul className={styles.rows}>{first.map(rowOf)}</ul>
+        {others.map((block) => (
+          <div
+            key={block.round}
+            className={styles.roundBlock}
+            data-round-block={block.round}
+          >
+            <h3
+              className={styles.roundBlockHead}
+              data-testid="round-block-head"
+            >
+              {t(locale, "xornada.round", { n: block.round })}
+            </h3>
+            <ul className={styles.rows}>{block.rows.map(rowOf)}</ul>
+          </div>
+        ))}
       </details>
     </section>
   );

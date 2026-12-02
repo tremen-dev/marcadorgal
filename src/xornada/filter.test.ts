@@ -9,6 +9,7 @@ import {
   formatCount,
   fragmentOf,
   parseFragment,
+  roundBlockShown,
   rowMatches,
   toggleDay,
   withFilter,
@@ -249,5 +250,29 @@ describe("SPEC-083 CA-4 emptyReason", () => {
 
   it("the status filter when there are no sections at all", () => {
     expect(emptyReason([])).toBe("filter");
+  });
+});
+
+// SPEC-111 CA-5: the head of a block of another round goes with its rows: it
+// is hidden while the state leaves none of them, and comes back with them.
+describe("SPEC-111 CA-5 roundBlockShown", () => {
+  const block = [
+    { status: "live", day: "2026-10-03" },
+    { status: "scheduled", day: "2026-10-03" },
+  ];
+
+  it.each([
+    [{ day: null, filter: null }, true],
+    [{ day: "2026-10-03", filter: null }, true],
+    [{ day: "2026-10-04", filter: null }, false],
+    [{ day: null, filter: "live" }, true],
+    [{ day: null, filter: "finished" }, false],
+    [{ day: "2026-10-03", filter: "finished" }, false],
+  ] as const)("%o → %s", (state, shown) => {
+    expect(roundBlockShown(block, state)).toBe(shown);
+  });
+
+  it("an empty block is never shown", () => {
+    expect(roundBlockShown([], EMPTY_STATE)).toBe(false);
   });
 });
