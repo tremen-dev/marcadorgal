@@ -49,6 +49,21 @@ export function applyDelta(
   return { board: { ...board, matches }, request: false };
 }
 
+const hasGoals = (m: PublicMatch): boolean =>
+  m.goals !== undefined && m.goals.length > 0;
+
+// SPEC-110 CA-5: a row of /api/board without goals (explorer late in that
+// read) keeps the painted goals while its score, on each side, is not lower
+// than the painted one. With goals of its own, or a score that went down (a
+// goal annulled), the new row rules.
+function keepPaintedGoals(painted: PublicMatch, m: PublicMatch): PublicMatch {
+  if (hasGoals(m) || !hasGoals(painted)) return m;
+  if (m.score === null || painted.score === null) return m;
+  if (m.score.home < painted.score.home || m.score.away < painted.score.away)
+    return m;
+  return { ...m, goals: painted.goals };
+}
+
 // A 200 of /api/board: its list is the membership. A cached response may be
 // older than a delta already painted: the higher version stays.
 export function applyBoard(
@@ -61,7 +76,11 @@ export function applyBoard(
     const painted = board.matches.get(m.matchId);
     matches.set(
       m.matchId,
-      painted !== undefined && painted.version > m.version ? painted : m,
+      painted === undefined
+        ? m
+        : painted.version > m.version
+          ? painted
+          : keepPaintedGoals(painted, m),
     );
   }
   return {

@@ -1,8 +1,13 @@
+import { after } from "next/server";
 import { boardResponse } from "@/board/http";
 import { publicXornadaReader, seasonOf } from "@/board/reader";
 import { nowInstant } from "@/clock";
 import { rfefAliasesOrNull } from "@/ingest/aliases";
-import { readXornadaBoard, renderExplorer } from "@/lib/xornada-board";
+import {
+  readXornadaBoard,
+  renderExplorer,
+  renderLastGood,
+} from "@/lib/xornada-board";
 import type { Instant, PublicMatch } from "@/model";
 
 // GET /api/board (SPEC-020 CA-7): the current xornada as { matches }, cached
@@ -20,6 +25,9 @@ async function readBoard(now: Instant): Promise<PublicMatch[] | null> {
       explorer: renderExplorer(),
       now,
       aliases: rfefAliasesOrNull(seasonOf(now)),
+      // SPEC-110 CA-2/CA-3: the last good export; its late fill in after().
+      lastGood: renderLastGood,
+      after,
     },
     "gl",
   );

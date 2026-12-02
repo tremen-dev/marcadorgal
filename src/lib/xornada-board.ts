@@ -6,7 +6,9 @@ import type { Locale } from "../i18n/index.ts";
 import type { AliasFile, Instant, PublicMatch } from "../model/index.ts";
 import {
   EXPLORER_ENRICHMENT_TIMEOUT_MS,
+  EXPLORER_LATE_FILL_MS,
   enrichMatchesWithGoals,
+  LastGoodDays,
 } from "./explorer-enrichment.ts";
 import {
   clientExplorer,
@@ -27,6 +29,10 @@ export type BoardReadDeps = {
   now: Instant;
   aliases?: AliasFile | null;
   timeoutMs?: number;
+  // SPEC-110 CA-2/CA-3: the last good export of each date (men's scorers
+  // only) and where its late fill waits, out of the render.
+  lastGood?: LastGoodDays;
+  after?: (task: Promise<unknown>) => void;
 };
 
 export type BoardRead = { matches: PublicMatch[]; arrows: Neighbours };
@@ -81,7 +87,7 @@ export async function readXornadaBoard(
       matches,
       explorer.dayMatches,
       deps.aliases ?? null,
-      { timeoutMs },
+      { timeoutMs, lastGood: deps.lastGood, after: deps.after },
     );
   } catch (_e) {
     // Graceful fallback: the rows without scorers.
@@ -125,12 +131,18 @@ export function cachedCalendar(
 
 // Explorer as the render reads it (CA-3): every request with the deadline
 // of the enrichment, which aborts the socket; the calendar from the cache of
-// this instance (CA-4).
+// this instance (CA-4). The day export is the exception (SPEC-110 CA-3): its
+// socket lives until EXPLORER_LATE_FILL_MS, for the late fill; the render
+// still waits only the deadline (withDeadline in each reader).
 const client = clientExplorer(EXPLORER_ENRICHMENT_TIMEOUT_MS);
+const lateClient = clientExplorer(EXPLORER_LATE_FILL_MS);
 const renderCalendar = cachedCalendar(client.calendar, nowInstant);
 
 export const renderExplorer = (): BoardExplorer => ({
   calendar: renderCalendar,
-  dayMatches: client.dayMatches,
+  dayMatches: lateClient.dayMatches,
   scores: client.scores,
 });
+
+// SPEC-110 CA-2: the last good export of each date, in this instance.
+export const renderLastGood = new LastGoodDays();

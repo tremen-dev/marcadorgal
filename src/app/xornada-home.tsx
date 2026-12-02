@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { boardEtag } from "@/board/http";
 import { publicXornadaReader, seasonOf } from "@/board/reader";
 import { galicianNames } from "@/calendar/galicians";
@@ -7,7 +8,11 @@ import { XornadaScreen } from "@/components/xornada/XornadaScreen";
 import { type Locale, t } from "@/i18n";
 import { rfefAliasesOrNull } from "@/ingest/aliases";
 import { SOCIAL_PROFILES } from "@/lib/social-profiles";
-import { readXornadaBoard, renderExplorer } from "@/lib/xornada-board";
+import {
+  readXornadaBoard,
+  renderExplorer,
+  renderLastGood,
+} from "@/lib/xornada-board";
 import { buildXornada, xornadaDays } from "@/xornada/view";
 import {
   PROVISIONAL_DISPLAY,
@@ -73,6 +78,9 @@ export async function HomeXornada({ locale }: { locale: Locale }) {
       explorer: renderExplorer(),
       now,
       aliases: rfefAliasesOrNull(season),
+      // SPEC-110 CA-2/CA-3: the last good export; its late fill in after().
+      lastGood: renderLastGood,
+      after,
     },
     locale,
   );

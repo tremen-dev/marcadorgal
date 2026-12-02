@@ -1,7 +1,7 @@
 <!-- GENERADO por tremen-sdd (scripts/tablero.mjs). NO EDITAR A MANO. -->
 # Tablero
 
-Actualizado: 2026-12-01
+Actualizado: 2026-12-02
 
 ## EPIC-001 — cimientos (hecho)
 
@@ -126,6 +126,7 @@ Actualizado: 2026-12-01
 | SPEC-097 — un-partido-aplazado-no-retiene-a-una-competicion-femenina-en-una-xornada-pasada | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-106 — tercera-con-fecha-y-hora-reales-antes-de-la-jornada-y-recuperacion-de-los-partidos-perdidos | hecho | 2026-11-30 (sdd-verificador) |
 | SPEC-107 — los-finales-de-tercera-llegan-el-mismo-dia-con-la-lectura-de-cierre-en-futgal | hecho | 2026-12-01 (sdd-verificador) |
+| SPEC-110 — los-goleadores-no-se-pierden-cuando-la-consulta-a-explorer-llega-tarde | hecho | 2026-12-02 (sdd-verificador) |
 
 ## EPIC-MANT — mantenimiento (borrador)
 
@@ -208,7 +209,7 @@ Actualizado: 2026-12-01
 
 ## Resumen
 
-- hecho: 93
+- hecho: 94
 - en-revision: 6
 - borrador: 1
 - aprobada: 1

@@ -16,6 +16,7 @@ import type {
 import * as client from "./explorer-client.ts";
 import {
   EXPLORER_ENRICHMENT_TIMEOUT_MS,
+  EXPLORER_LATE_FILL_MS,
   enrichMatchesWithGoals,
 } from "./explorer-enrichment.ts";
 import { fetchWomenXornadaMatches } from "./explorer-xornada.ts";
@@ -348,7 +349,9 @@ describe("SPEC-085 CA-3 Explorer with a deadline in the render", () => {
     }
   });
 
-  it("the explorer of the render asks every request with EXPLORER_ENRICHMENT_TIMEOUT_MS", async () => {
+  // SPEC-110 CA-3: the day export alone aborts at EXPLORER_LATE_FILL_MS (for
+  // the late fill); the render still waits the deadline (tests above).
+  it("the explorer of the render asks the calendar and the feed with EXPLORER_ENRICHMENT_TIMEOUT_MS, the day with EXPLORER_LATE_FILL_MS", async () => {
     const calendar = vi
       .spyOn(client, "getOfficialCalendar")
       .mockResolvedValue(CALENDAR);
@@ -366,7 +369,7 @@ describe("SPEC-085 CA-3 Explorer with a deadline in the render", () => {
       timeoutMs: EXPLORER_ENRICHMENT_TIMEOUT_MS,
     });
     expect(day).toHaveBeenCalledWith("2026-11-08", undefined, {
-      timeoutMs: EXPLORER_ENRICHMENT_TIMEOUT_MS,
+      timeoutMs: EXPLORER_LATE_FILL_MS,
     });
     vi.restoreAllMocks();
   });

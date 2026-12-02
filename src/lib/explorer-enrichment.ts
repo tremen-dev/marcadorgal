@@ -1,5 +1,5 @@
 import type { AliasFile, PublicGoal, PublicMatch } from "../model/index.ts";
-import { withDeadline as deadline } from "./deadline.ts";
+import { DeadlineError, withDeadline as deadline } from "./deadline.ts";
 import { type DayMatchesResponse, getDayMatches } from "./explorer-client.ts";
 import {
   candidateOf,
@@ -96,7 +96,105 @@ export function toMadridDate(isoInstant: string): string {
  */
 export const EXPLORER_ENRICHMENT_TIMEOUT_MS = 2000;
 
-export type EnrichmentOptions = { timeoutMs?: number };
+/**
+ * SPEC-110 CA-2 (H-2): the last good answer of each date, in the memory of
+ * this instance, for the dates the board mixes (two weeks at most). Each
+ * good answer replaces the one before; a failure is never kept. Full, the
+ * date used longest ago leaves.
+ */
+export const EXPLORER_LAST_GOOD_DATES = 8;
+
+export class LastGoodDays {
+  private readonly days = new Map<string, ExplorerRow[]>();
+
+  constructor(private readonly max: number = EXPLORER_LAST_GOOD_DATES) {}
+
+  get(date: string): ExplorerRow[] | undefined {
+    const rows = this.days.get(date);
+    if (rows !== undefined) this.touch(date, rows);
+    return rows;
+  }
+
+  set(date: string, rows: ExplorerRow[]): void {
+    this.touch(date, rows);
+    while (this.days.size > this.max) {
+      const oldest = this.days.keys().next().value as string;
+      this.days.delete(oldest);
+    }
+  }
+
+  dates(): string[] {
+    return [...this.days.keys()];
+  }
+
+  // A Map iterates in insertion order: the last used goes to the end.
+  private touch(date: string, rows: ExplorerRow[]): void {
+    this.days.delete(date);
+    this.days.set(date, rows);
+  }
+}
+
+/**
+ * SPEC-110 CA-3 (H-2): a query past the deadline is not aborted until this
+ * many ms from its start; a good answer before then becomes the last good.
+ * The maximum seen (62 s) is rare and not worth the wait.
+ */
+export const EXPLORER_LATE_FILL_MS = 8000;
+
+export type EnrichmentOptions = {
+  timeoutMs?: number;
+  // SPEC-110 CA-2: without it, nothing is kept, a failure has no fallback
+  // and a late answer is not waited for.
+  lastGood?: LastGoodDays;
+  lateFillMs?: number;
+  // SPEC-110 CA-3: where the late wait goes, out of the render (after() of
+  // next/server). Without it, the wait is left running on its own.
+  after?: (task: Promise<unknown>) => void;
+};
+
+// The rows of a good answer, or a throw: an invalid body is a failure.
+async function dayRows(
+  answer: Promise<DayMatchesResponse>,
+): Promise<ExplorerRow[]> {
+  const day = await answer;
+  if (!Array.isArray(day?.matches))
+    throw new Error("[explorer-enrichment] the export has no matches array");
+  return day.matches;
+}
+
+const leaveRunning = (task: Promise<unknown>): void => {
+  void task;
+};
+
+// SPEC-110 CA-3: the answer that missed the deadline, waited for until
+// lateFillMs from the start of its request. A good one becomes the last good
+// of its date; anything else is dropped (CA-1 already left its line). Never
+// rejects.
+async function lateFill(
+  answer: Promise<ExplorerRow[]>,
+  date: string,
+  started: number,
+  lateFillMs: number,
+  lastGood: LastGoodDays,
+): Promise<void> {
+  try {
+    const rows = await deadline(
+      answer,
+      Math.max(0, started + lateFillMs - Date.now()),
+      "explorer-enrichment",
+    );
+    lastGood.set(date, rows);
+    console.info(
+      `[explorer-enrichment] fecha=${date} tardia=ok ms=${Date.now() - started}`,
+    );
+  } catch {
+    // Too late or failed: nothing is kept.
+  }
+}
+
+const isTimeout = (e: unknown): boolean =>
+  e instanceof DeadlineError ||
+  (e instanceof Error && e.name === "TimeoutError");
 
 /**
  * Enriquece os partidos de PublicMatch cos goles procedentes da API Explorer.
@@ -115,11 +213,15 @@ export async function enrichMatchesWithGoals(
   options: EnrichmentOptions = {},
 ): Promise<PublicMatch[]> {
   const timeoutMs = options.timeoutMs ?? EXPLORER_ENRICHMENT_TIMEOUT_MS;
+  const lastGood = options.lastGood;
+  const lateFillMs = options.lateFillMs ?? EXPLORER_LATE_FILL_MS;
   // O fetcher por defecto aborta de verdade a petición (libera o socket); o
   // withDeadline de abaixo garante o límite tamén para fetchers inxectados.
+  // Con última boa, a petición vive ata o recheo tardío (SPEC-110 CA-3).
+  const abortMs = lastGood === undefined ? timeoutMs : lateFillMs;
   const fetchDay =
     fetcher ??
-    ((date: string) => getDayMatches(date, undefined, { timeoutMs }));
+    ((date: string) => getDayMatches(date, undefined, { timeoutMs: abortMs }));
   if (!matches || matches.length === 0) {
     return matches;
   }
@@ -143,16 +245,31 @@ export async function enrichMatchesWithGoals(
   // Todas as filas de cada día, con ou sen goles: a ambigüidade mírase sobre
   // todas (SPEC-070 CA-5), non só sobre as que traen goles.
   const rowsByDate = new Map<string, ExplorerRow[]>();
-  const results = await Promise.allSettled(
-    dates.map((date) =>
-      deadline(fetchDay(date), timeoutMs, "explorer-enrichment"),
-    ),
+  await Promise.all(
+    dates.map(async (date) => {
+      const started = Date.now();
+      let answer: Promise<ExplorerRow[]> | undefined;
+      try {
+        answer = dayRows(fetchDay(date));
+        const rows = await deadline(answer, timeoutMs, "explorer-enrichment");
+        lastGood?.set(date, rows);
+        rowsByDate.set(date, rows);
+      } catch (e) {
+        // SPEC-110 CA-1: one line per failed date; CA-2: its last good rows.
+        const timedOut = isTimeout(e);
+        const fallback = lastGood?.get(date);
+        console.warn(
+          `[explorer-enrichment] fecha=${date} motivo=${timedOut ? "timeout" : "error"} ms=${Date.now() - started} respaldo=${fallback === undefined ? "ninguno" : "ultima-buena"}`,
+        );
+        if (fallback !== undefined) rowsByDate.set(date, fallback);
+        if (timedOut && lastGood !== undefined && answer !== undefined) {
+          (options.after ?? leaveRunning)(
+            lateFill(answer, date, started, lateFillMs, lastGood),
+          );
+        }
+      }
+    }),
   );
-  results.forEach((res, i) => {
-    if (res.status === "fulfilled" && Array.isArray(res.value?.matches)) {
-      rowsByDate.set(dates[i] as string, res.value.matches);
-    }
-  });
 
   if (rowsByDate.size === 0) {
     return matches;
