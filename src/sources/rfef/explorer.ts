@@ -220,6 +220,104 @@ export function explorerRowState(
   }
 }
 
+// SPEC-112 CA-3: a row "without live" is the one that only says the match is
+// on: live, no minute, no half-time, and no provider other than the rfef's.
+const isWithoutLive = (row: ExplorerMatch): boolean =>
+  row.estado === "LIVE_PROVISIONAL" &&
+  (row.minute === undefined || row.minute === null || row.minute < 0) &&
+  row.halfTime !== true &&
+  (row.liveProvider === undefined || row.liveProvider === "rfef");
+
+const CLOSING: ReadonlySet<ExplorerStatus> = new Set([
+  "FINISHED",
+  "SUSPENDED",
+  "POSTPONED",
+]);
+
+// SPEC-112 CA-3, the criteria in order, each one a key (lower ranks first):
+// 1 observation < skipped < SCHEDULED; 2 any row < a row without live;
+// 3 a closing state < live; 4 codActa < null; 5 the most recent lastSeenAt;
+// 6 the order of the export.
+function rankOf(row: ExplorerMatch, kickoff: string, index: number): number[] {
+  const outcome =
+    row.estado === "SCHEDULED"
+      ? 2
+      : typeof explorerRowState(row, kickoff) === "string"
+        ? 1
+        : 0;
+  return [
+    outcome,
+    isWithoutLive(row) ? 1 : 0,
+    CLOSING.has(row.estado) ? 0 : 1,
+    row.codActa === null ? 1 : 0,
+    -Date.parse(row.lastSeenAt),
+    index,
+  ];
+}
+
+const byRank = (a: number[], b: number[]): number => {
+  for (const [k, x] of a.entries()) if (x !== b[k]) return x - b[k];
+  return 0;
+};
+
+// SPEC-112 CA-2: the trace of a duplicated match, one line, one section
+// per row; i is the position of the row in the export.
+function duplicateRowsLine(
+  matchId: string,
+  rows: readonly ExplorerMatch[],
+  indexes: readonly number[],
+  chosen: number,
+): string {
+  const sections = indexes.map((i) => {
+    const r = rows[i];
+    const score =
+      r.golesLocal === null || r.golesVisitante === null
+        ? "null"
+        : `${r.golesLocal}-${r.golesVisitante}`;
+    const minute =
+      r.minute === undefined || r.minute === null ? "-" : String(r.minute);
+    return [
+      `${i}:codActa=${r.codActa ?? "null"}`,
+      `estado=${r.estado}`,
+      `marcador=${score}`,
+      `min=${minute}`,
+      `descanso=${r.halfTime === true ? "si" : "no"}`,
+      `proveedor=${r.liveProvider ?? "-"}`,
+      `lastSeenAt=${r.lastSeenAt}`,
+    ].join(" ");
+  });
+  return [
+    `[rfef-explorer] filas-duplicadas matchId=${matchId} filas=${indexes.length} elegida=${chosen}`,
+    ...sections,
+  ].join(" | ");
+}
+
+// The index of the row read for each MatchId of a request (SPEC-112): the
+// only one when the match comes once, the first by rank when it repeats.
+function chooseRows(
+  rows: readonly ExplorerMatch[],
+  resolved: readonly (DeclaredFixture | string | undefined)[],
+): Map<string, number> {
+  const groups = new Map<string, { kickoff: string; indexes: number[] }>();
+  for (const [i, match] of resolved.entries()) {
+    if (match === undefined || typeof match === "string") continue;
+    const group = groups.get(match.id);
+    if (group === undefined)
+      groups.set(match.id, { kickoff: match.kickoff, indexes: [i] });
+    else group.indexes.push(i);
+  }
+  const chosen = new Map<string, number>();
+  for (const [matchId, { kickoff, indexes }] of groups) {
+    const [first] = indexes
+      .map((i) => ({ i, rank: rankOf(rows[i], kickoff, i) }))
+      .sort((a, b) => byRank(a.rank, b.rank));
+    chosen.set(matchId, first.i);
+    if (indexes.length > 1)
+      console.warn(duplicateRowsLine(matchId, rows, indexes, first.i));
+  }
+  return chosen;
+}
+
 export function createRfefExplorer({
   aliases,
   calendar,
@@ -283,14 +381,26 @@ export function createRfefExplorer({
       skipped: [],
       readings: [],
     };
-    for (const row of readExport(body).matches) {
+    const rows = readExport(body).matches;
+    const resolved = rows.map((row) => {
       const competitionId =
         competitionOf.get(row.codGrupo) ??
         (row.canonicalCompetitionId as CompetitionId | undefined);
-      if (competitionId === undefined) continue; // juvenil, femenino: ignored
-      const match = resolveMatch(row, competitionId);
-      // What explorer read, whatever it says (SPEC-093 CA-3): the reading of
-      // every row resolved against the declared calendar, SCHEDULED included.
+      // juvenil, femenino: ignored
+      return competitionId === undefined
+        ? undefined
+        : resolveMatch(row, competitionId);
+    });
+    // One row per match and request (SPEC-112): the rows that resolve to the
+    // same MatchId are ranked and only the first one is read, as one row.
+    const chosen = chooseRows(rows, resolved);
+    for (const [i, row] of rows.entries()) {
+      const match = resolved[i];
+      if (match === undefined) continue;
+      if (typeof match !== "string" && chosen.get(match.id) !== i) continue;
+      // What explorer read, whatever it says (SPEC-093 CA-3, SPEC-112 CA-5):
+      // the reading of the row chosen for a match resolved against the
+      // declared calendar, SCHEDULED included.
       if (typeof match !== "string")
         out.readings.push({ matchId: match.id, readAt: row.lastSeenAt });
       // A row without a state says nothing (ADR-023 §5): not even identity.

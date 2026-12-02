@@ -215,3 +215,23 @@ ningún export con un `FINISHED` escrito por futgal. El marcador es el mismo
 que el del acta en futgal.es (1-2, captura de E-1 en explorer) y el contrato
 del export no distingue el origen de la fila. `src/ingest/tercera-cierre.spec107.test.ts` las
 pasa por el adaptador del export y `replay()`.
+
+## Dos filas del mismo partido (SPEC-112), 2026-12-02
+
+`export-2026-12-02-real-sociedad-real-madrid-duplicada.json` **no es byte a
+byte**: está construido (SPEC-112 H-5). No hay captura del export de esas
+horas. Reproduce lo que explorer sirvió para Real Sociedad – Real Madrid
+(Primera J23, `?date=2026-12-02`): **dos filas** del mismo partido, ambas con
+`codGrupo` 33836085, `jornada` "23", `fechaIso` 2026-12-02 y `codActa` null.
+
+- Fila 0 (**A**, la del acta): `LIVE_PROVISIONAL` 0-4, `liveProvider` "espn",
+  `minute` 88, `lastSeenAt` 19:43:12.208Z. Sin `goals` (campo ausente): no se
+  lee producción ni se inventan goles.
+- Fila 1 (**B**, la compuesta): `LIVE_PROVISIONAL` 0-0, `liveProvider` "rfef",
+  `minute` null, `halfTime` false, `lastSeenAt` 19:45:09.412Z, posterior al de
+  A. La RFEF no da marcador en directo de Primera.
+
+Los dos `lastSeenAt` caen dentro de la ventana de directo del kickoff
+declarado (18:00Z). No tiene `.headers`: no es una captura íntegra.
+`explorer.spec112.test.ts` lo lee con un calendario declarado en el propio
+test.
