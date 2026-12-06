@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { MatchStatus } from "@/model";
+import { indexWeeks } from "./fixtures/index-helpers";
 import type { XornadaIndexEntry } from "./row";
-import {
+import { neighbourWeeks, weekHref, weekOf } from "./weeks";
+
+// SPEC-113: the weeks are computed over the summary per round of the index.
+const {
   homeArrows,
   homeWeek,
   homeWeeks,
-  neighbourWeeks,
   seasonWeeks,
   weekArrows,
-  weekHref,
-  weekOf,
   weekXornada,
-} from "./weeks";
+} = indexWeeks;
 
 // SPEC-027 CA-1 and CA-2 (H-1, H-3): the week of play, Tuesday 00:00 to
 // Tuesday 00:00 Europe/Madrid, keyed by its Saturday; a round lives in the

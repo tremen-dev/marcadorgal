@@ -1,19 +1,16 @@
-import { currentRound, median } from "../calendar/current-round.ts";
 import type { Locale } from "../i18n/index.ts";
 import type { Instant } from "../model/index.ts";
-import { seasonOf } from "./current.ts";
-import type { XornadaIndexEntry } from "./row.ts";
+import { chosenRounds as chosenRefs, seasonOf } from "./current.ts";
+import type { RoundSummary } from "./rounds.ts";
 
 // SPEC-027 (H-1, H-3): the week of play, the key of navigation between
 // xornadas. Pure: no clock, no db. A week is the window Tuesday 00:00 →
 // Tuesday 00:00 Europe/Madrid, keyed by its Saturday (YYYY-MM-DD). A round
 // (competition + round) lives in the week of its median kickoff, the same
 // median of currentRound; the xornada stays the round (dominio.md).
+// SPEC-113: everything here works on the summary per round (its median).
 
-type Entry = Pick<
-  XornadaIndexEntry,
-  "competitionId" | "season" | "round" | "kickoff"
->;
+type Entry = RoundSummary;
 
 const MADRID_DATE = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Madrid",
@@ -53,7 +50,7 @@ function civilWeekOf(instant: number): string {
     .slice(0, 10);
 }
 
-const roundKey = (e: Entry): string =>
+const roundKey = (e: Pick<Entry, "season" | "competitionId" | "round">) =>
   `${e.season}\u0000${e.competitionId}\u0000${e.round}`;
 
 // The index is read-only (readonly everywhere): one render asks the weeks
@@ -69,20 +66,11 @@ function roundWeeks(index: readonly Entry[]): Map<string, string> {
 }
 
 function computeRoundWeeks(index: readonly Entry[]): Map<string, string> {
-  const kickoffs = new Map<string, number[]>();
-  for (const e of index) {
-    const key = roundKey(e);
-    const list = kickoffs.get(key) ?? [];
-    list.push(Date.parse(e.kickoff));
-    kickoffs.set(key, list);
-  }
-  return new Map(
-    [...kickoffs].map(([key, list]) => [key, weekOf(median(list))]),
-  );
+  return new Map(index.map((e) => [roundKey(e), weekOf(e.medianKickoffMs)]));
 }
 
-// Every match of the rounds of that week, whatever its state (no live rule
-// of another round: that belongs to the home only).
+// The rounds of that week: every match of them is painted, whatever its
+// state (no live rule of another round: that belongs to the home only).
 export function weekXornada<T extends Entry>(
   index: readonly T[],
   week: string,
@@ -111,19 +99,11 @@ const inSeason = <T extends Entry>(
 // The rounds currentRound chooses per competition in the season of now
 // (SPEC-020 CA-5), as roundKey.
 function chosenRounds(season: readonly Entry[], now: Instant): Set<string> {
-  const byCompetition = new Map<string, Entry[]>();
-  for (const e of season) {
-    const group = byCompetition.get(e.competitionId) ?? [];
-    group.push(e);
-    byCompetition.set(e.competitionId, group);
-  }
-  const chosen = new Set<string>();
-  for (const group of byCompetition.values()) {
-    const round = currentRound(group, now);
-    const e = group.find((x) => x.round === round);
-    if (e !== undefined) chosen.add(roundKey(e));
-  }
-  return chosen;
+  return new Set(
+    chosenRefs(season, now).map((r) =>
+      roundKey({ ...r, season: seasonOf(now) }),
+    ),
+  );
 }
 
 type Home = { shown: string[]; home: string | null };

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { IndexReader } from "../board/week-read.ts";
+import { inHomeSelection, inRounds, summarizeRounds } from "../board/rounds.ts";
+import type { XornadaReader } from "../board/week-read.ts";
 import type {
   CompetitionId,
   Instant,
@@ -101,18 +102,14 @@ const DAY: DayMatchesResponse = {
   ],
 };
 
-const reader = (men: PublicMatch = MEN): IndexReader => ({
-  index: async (season) => [
-    {
-      matchId: men.matchId,
-      competitionId: men.competitionId,
-      season,
-      round: men.round,
-      kickoff: men.kickoff,
-      status: men.status,
-    },
-  ],
-  matches: async (ids) => (ids.includes(men.matchId) ? [men] : []),
+// SPEC-113: the summary of the one round of the match, then its row.
+const reader = (men: PublicMatch = MEN): XornadaReader => ({
+  rounds: async (season) => summarizeRounds([{ ...men, season }]),
+  homeMatches: async (selection) =>
+    inHomeSelection({ ...men, season: selection.season }, selection)
+      ? [men]
+      : [],
+  roundMatches: async (_, rounds) => (inRounds(men, rounds) ? [men] : []),
 });
 
 const sleep = (ms: number) =>

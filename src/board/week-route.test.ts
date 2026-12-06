@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { summary } from "./fixtures/index-helpers";
 import type { XornadaIndexEntry } from "./row";
 import { weekPage, weekParam } from "./week-route";
 
@@ -21,7 +22,7 @@ const entry = (
     status: "scheduled",
   }) as XornadaIndexEntry;
 
-const index = [
+const matches = [
   entry("segunda", 4, "2026-10-03T16:00:00Z"),
   entry("segunda", 4, "2026-10-04T16:00:00Z"),
   entry("segunda", 5, "2026-10-10T16:00:00Z"),
@@ -30,6 +31,8 @@ const index = [
   entry("segunda", 6, "2026-10-18T16:00:00Z"),
   entry("segunda", 8, "2026-10-31T16:00:00Z"),
 ];
+// SPEC-113: weekPage decides over the summary per round.
+const index = summary(matches);
 const now = "2026-10-10T17:00:00Z";
 
 describe("SPEC-027 CA-3 weekParam", () => {
@@ -93,12 +96,12 @@ describe("SPEC-027 CA-3 weekPage", () => {
   it("a week of the season that is not the home → the page with weekXornada and its arrows", () => {
     expect(weekPage("2026-10-03", "gl", now, index)).toEqual({
       kind: "page",
-      matchIds: index.filter((e) => e.round === 4).map((e) => e.matchId),
+      rounds: [{ competitionId: "segunda", round: 4 }],
       arrows: { previous: null, next: "/" },
     });
     expect(weekPage("2026-10-17", "es", now, index)).toEqual({
       kind: "page",
-      matchIds: index.filter((e) => e.round === 6).map((e) => e.matchId),
+      rounds: [{ competitionId: "segunda", round: 6 }],
       arrows: { previous: "/es", next: "/es/xornada/2026-10-31" },
     });
   });
@@ -120,7 +123,7 @@ describe("SPEC-027 CA-3 weekPage", () => {
     ["2027-08-14", "a week of the next season"],
   ])("%s, %s → 404", (week) => {
     const old = entry("segunda", 38, "2026-05-23T16:00:00Z", "2025-26");
-    expect(weekPage(week, "gl", now, [old, ...index])).toEqual({
+    expect(weekPage(week, "gl", now, summary([old, ...matches]))).toEqual({
       kind: "notFound",
     });
   });

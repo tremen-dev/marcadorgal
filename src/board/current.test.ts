@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MatchStatus } from "@/model";
-import { currentXornada, readCurrentXornada, seasonOf } from "./current";
+import { readCurrentXornada, seasonOf } from "./current";
+import { homeRows as currentXornada, summary } from "./fixtures/index-helpers";
 import {
   BAR_ATM_ID,
   primeraIndex,
@@ -159,27 +160,33 @@ describe("SPEC-020 CA-5 currentXornada", () => {
 });
 
 describe("SPEC-020 CA-5 readCurrentXornada", () => {
-  it("reads the index of the season of now, then only the selected matches", async () => {
+  it("reads the summary of the season of now, then only the selection (SPEC-113)", async () => {
     const calls: unknown[] = [];
     const reader = {
-      index: async (season: string) => {
-        calls.push(["index", season]);
-        return [...primera, ...segunda];
+      rounds: async (season: string) => {
+        calls.push(["rounds", season]);
+        return summary([...primera, ...segunda]);
       },
-      matches: async (ids: readonly string[]) => {
-        calls.push(["matches", [...ids]]);
+      homeMatches: async (selection: unknown) => {
+        calls.push(["homeMatches", selection]);
         return [];
       },
     };
     await readCurrentXornada(reader, "2026-10-10T17:00:00Z");
     expect(calls).toEqual([
-      ["index", "2026-27"],
+      ["rounds", "2026-27"],
       [
-        "matches",
-        [
-          ...primera.filter((e) => e.round === 8),
-          ...segunda.filter((e) => e.round === 5),
-        ].map((e) => e.matchId),
+        "homeMatches",
+        {
+          season: "2026-27",
+          rounds: [
+            { competitionId: "primera-division", round: 8 },
+            { competitionId: "segunda-division", round: 5 },
+          ],
+          // 2026-10-10 in Madrid (CEST, +2).
+          dayStart: "2026-10-09T22:00:00.000Z",
+          dayEnd: "2026-10-10T22:00:00.000Z",
+        },
       ],
     ]);
   });

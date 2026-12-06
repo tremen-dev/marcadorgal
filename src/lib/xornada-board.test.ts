@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { seasonOf } from "../board/current.ts";
-import { type IndexReader, readHome } from "../board/week-read.ts";
+import { inHomeSelection, inRounds, summarizeRounds } from "../board/rounds.ts";
+import { readHome, type XornadaReader } from "../board/week-read.ts";
 import type {
   CompetitionId,
   Instant,
@@ -107,7 +108,7 @@ const after = async <T>(ms: number, value: () => T): Promise<T> => {
 };
 
 type Doubles = {
-  reader: IndexReader;
+  reader: XornadaReader;
   explorer: BoardExplorer;
 };
 
@@ -128,21 +129,17 @@ function doubles({
 } = {}): Doubles {
   return {
     reader: {
-      index: (season) =>
+      // SPEC-113: the summary of the one round of MEN, then its row.
+      rounds: (season) =>
         after(base, () => {
           if (baseFails) throw new Error("db down");
-          return [
-            {
-              matchId: MEN.matchId,
-              competitionId: MEN.competitionId,
-              season,
-              round: MEN.round,
-              kickoff: MEN.kickoff,
-              status: MEN.status,
-            },
-          ];
+          return summarizeRounds([{ ...MEN, season }]);
         }),
-      matches: async (ids) => (ids.includes(MEN.matchId) ? [MEN] : []),
+      homeMatches: async (selection) =>
+        inHomeSelection({ ...MEN, season: selection.season }, selection)
+          ? [MEN]
+          : [],
+      roundMatches: async (_, rounds) => (inRounds(MEN, rounds) ? [MEN] : []),
     },
     explorer: {
       dayMatches: (date) =>

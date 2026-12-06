@@ -13,10 +13,26 @@ export function currentRound(
     list.push(Date.parse(m.kickoff));
     byRound.set(m.round, list);
   }
+  return closestRound(
+    [...byRound].map(([round, kickoffs]) => ({
+      round,
+      medianKickoffMs: median(kickoffs),
+    })),
+    now,
+  );
+}
+
+// SPEC-113 CA-3: the same choice over medians already computed (one per
+// round, the summary the public reader reads): closest to now, lower round
+// on a tie, null for none.
+export function closestRound(
+  rounds: readonly { round: number; medianKickoffMs: number }[],
+  now: Instant,
+): number | null {
   const at = Date.parse(now);
   let best: { round: number; distance: number } | null = null;
-  for (const [round, kickoffs] of byRound) {
-    const distance = Math.abs(median(kickoffs) - at);
+  for (const { round, medianKickoffMs } of rounds) {
+    const distance = Math.abs(medianKickoffMs - at);
     if (
       best === null ||
       distance < best.distance ||

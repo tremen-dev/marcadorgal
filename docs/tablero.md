@@ -1,7 +1,7 @@
 <!-- GENERADO por tremen-sdd (scripts/tablero.mjs). NO EDITAR A MANO. -->
 # Tablero
 
-Actualizado: 2026-12-02
+Actualizado: 2026-12-06
 
 ## EPIC-001 — cimientos (hecho)
 
@@ -129,6 +129,7 @@ Actualizado: 2026-12-02
 | SPEC-110 — los-goleadores-no-se-pierden-cuando-la-consulta-a-explorer-llega-tarde | hecho | 2026-12-02 (sdd-verificador) |
 | SPEC-111 — los-partidos-de-otra-jornada-que-se-juegan-hoy-salen-en-la-portada-bajo-su-propia-jornada | hecho | 2026-12-02 (sdd-verificador) |
 | SPEC-112 — dos-filas-de-explorer-del-mismo-partido-dan-una-sola-observacion | hecho | 2026-12-02 (sdd-verificador) |
+| SPEC-113 — la-portada-y-las-semanas-no-leen-el-indice-de-toda-la-temporada-en-cada-regeneracion | hecho | 2026-12-06 (sdd-verificador) |
 
 ## EPIC-MANT — mantenimiento (borrador)
 
@@ -211,7 +212,7 @@ Actualizado: 2026-12-02
 
 ## Resumen
 
-- hecho: 96
+- hecho: 97
 - en-revision: 6
 - borrador: 1
 - aprobada: 1

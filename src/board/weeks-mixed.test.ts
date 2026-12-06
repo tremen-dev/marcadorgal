@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { currentXornada } from "./current";
-import { MIXED_WEEKS_INDEX as index } from "./fixtures/semana-mixta-2026-11";
-import type { XornadaIndexEntry } from "./row";
+import {
+  homeRows as currentXornada,
+  indexReader,
+  summary,
+  weekRows,
+} from "./fixtures/index-helpers";
+import { MIXED_WEEKS_INDEX } from "./fixtures/semana-mixta-2026-11";
 import { readHome } from "./week-read";
 import { weekPage } from "./week-route";
 import {
@@ -19,6 +23,8 @@ import {
 // competition live in more than one week), the home week H is the only
 // covered one (all of its rounds chosen), or none; every week stays
 // reachable from /. Over the real calendar of November 2026 (fixture).
+// SPEC-113: the weeks work on the summary per round of that index.
+const index = summary(MIXED_WEEKS_INDEX);
 
 const T1 = "2026-11-17T10:00:00Z";
 const T2 = "2026-11-14T12:00:00Z";
@@ -61,14 +67,10 @@ describe("SPEC-092 CA-2 homeArrows", () => {
   });
 
   it("readHome gives the arrows of homeArrows", async () => {
-    const reader = {
-      async index() {
-        return [...index];
-      },
-      async matches() {
-        return [];
-      },
-    };
+    const reader = indexReader(
+      () => MIXED_WEEKS_INDEX,
+      () => [],
+    );
     for (const now of [T1, T3])
       expect((await readHome(reader, now, "es")).arrows).toEqual(
         homeArrows(index, now, "es"),
@@ -82,7 +84,7 @@ function page(week: string, now: string): ReturnType<typeof weekPage> {
   const key = `${now} ${week}`;
   const known = pages.get(key);
   if (known !== undefined) return known;
-  const out = weekPage(week, "gl", now, index as XornadaIndexEntry[]);
+  const out = weekPage(week, "gl", now, index);
   pages.set(key, out);
   return out;
 }
@@ -101,8 +103,11 @@ describe("SPEC-092 CA-3 weekPage", () => {
         previous: "/",
         next: "/xornada/2026-11-28",
       });
-      expect(w21.matchIds).toEqual(
-        weekXornada(index, "2026-11-21").map((e) => e.matchId),
+      expect(w21.rounds).toEqual(
+        weekXornada(index, "2026-11-21").map(({ competitionId, round }) => ({
+          competitionId,
+          round,
+        })),
       );
     }
     const w07 = page("2026-11-07", T1);
@@ -177,9 +182,11 @@ describe("SPEC-092 CA-4 every week reachable (every 15 min, 2026-11-09 → 2026-
 
     // (b) With a mix, no week with a round / does not paint redirects.
     if (mixed) {
-      const painted = new Set(currentXornada(index, now).map((e) => e.matchId));
+      const painted = new Set(
+        currentXornada(MIXED_WEEKS_INDEX, now).map((e) => e.matchId),
+      );
       for (const w of weeks)
-        if (weekXornada(index, w).some((e) => !painted.has(e.matchId)))
+        if (weekRows(MIXED_WEEKS_INDEX, w).some((e) => !painted.has(e.matchId)))
           expect(page(w, now).kind).not.toBe("redirect");
     }
 

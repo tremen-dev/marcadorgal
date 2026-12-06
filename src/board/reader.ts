@@ -3,52 +3,74 @@ import postgres, { type Sql, type TransactionSql } from "postgres";
 import { sqlOptionsFor } from "../db/connect.ts";
 import type { Instant, PublicMatch } from "../model/index.ts";
 import { readCurrentXornada } from "./current.ts";
-import {
-  toPublicMatches,
-  type XornadaDbRow,
-  type XornadaIndexEntry,
-} from "./row.ts";
+import type { RoundRef, RoundSummary, XornadaReader } from "./rounds.ts";
+import { toPublicMatches, type XornadaDbRow } from "./row.ts";
 
 // The public reader (SPEC-020 CA-4, ADR-014 §4): the only module that reads
 // DATABASE_URL_PUBLIC, the login of web_reader, which can SELECT web.xornada
 // and nothing else. The owner URL of the tick is never touched here.
+// SPEC-113: a regeneration reads the summary per round of the season and
+// then the rows it paints; never the season match by match (egress).
 
-export type XornadaReader = {
-  index(season: string): Promise<XornadaIndexEntry[]>;
-  matches(ids: readonly string[]): Promise<PublicMatch[]>;
-};
+export type { XornadaReader } from "./rounds.ts";
 
-type IndexRow = {
-  match_id: string;
+type RoundRow = {
   competition_id: string;
   season: string;
   round: number;
-  kickoff: Date;
-  status: string;
+  median_kickoff_ms: number;
 };
+
+// The pairs (competition, round) as two parallel arrays for unnest.
+const pairs = (rounds: readonly RoundRef[]) => ({
+  competitions: rounds.map((r) => r.competitionId as string),
+  numbers: rounds.map((r) => r.round),
+});
 
 // A pool or a transaction (the tests read as web_reader inside one that is
 // rolled back); both are queried the same way.
 export function createXornadaReader(db: Sql | TransactionSql): XornadaReader {
   const sql = db as Sql;
   return {
-    async index(season) {
-      const rows = await sql<IndexRow[]>`
-        select match_id, competition_id, season, round, kickoff, status
-        from web.xornada where season = ${season}`;
+    // CA-1: one row per round; the median of median() (the mean of the two
+    // central kickoffs when even) in exact milliseconds.
+    async rounds(season) {
+      const rows = await sql<RoundRow[]>`
+        select competition_id, season, round,
+          (percentile_cont(0.5) within group (
+            order by floor(extract(epoch from kickoff) * 1000)))::float8
+            as median_kickoff_ms
+        from web.xornada where season = ${season}
+        group by competition_id, season, round`;
       return rows.map((r) => ({
-        matchId: r.match_id,
         competitionId: r.competition_id,
         season: r.season,
         round: r.round,
-        kickoff: r.kickoff.toISOString(),
-        status: r.status,
-      })) as XornadaIndexEntry[];
+        medianKickoffMs: Number(r.median_kickoff_ms),
+      })) as RoundSummary[];
     },
-    async matches(ids) {
-      if (ids.length === 0) return [];
+    // CA-2: the WHERE of inHomeSelection.
+    async homeMatches(selection) {
+      const { competitions, numbers } = pairs(selection.rounds);
       const rows = await sql<XornadaDbRow[]>`
-        select * from web.xornada where match_id = any(${ids as string[]})
+        select * from web.xornada
+        where season = ${selection.season} and (
+          (competition_id, round) in (
+            select c, r from unnest(${competitions}::text[], ${numbers}::int[]) as t(c, r))
+          or status = 'live'
+          or (kickoff >= ${selection.dayStart}::timestamptz
+            and kickoff < ${selection.dayEnd}::timestamptz))
+        order by kickoff, match_id`;
+      return toPublicMatches(rows);
+    },
+    // CA-2: the WHERE of inRounds.
+    async roundMatches(season, rounds) {
+      if (rounds.length === 0) return [];
+      const { competitions, numbers } = pairs(rounds);
+      const rows = await sql<XornadaDbRow[]>`
+        select * from web.xornada
+        where season = ${season} and (competition_id, round) in (
+          select c, r from unnest(${competitions}::text[], ${numbers}::int[]) as t(c, r))
         order by kickoff, match_id`;
       return toPublicMatches(rows);
     },

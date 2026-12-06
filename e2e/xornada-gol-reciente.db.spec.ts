@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import postgres from "postgres";
 import { LOCAL_DATABASE_URL } from "../playwright.db.config";
-import { currentXornada, seasonOf } from "../src/board/current";
+import { seasonOf } from "../src/board/current";
+import { homeRows as currentXornada } from "../src/board/fixtures/index-helpers";
 import type { XornadaIndexEntry } from "../src/board/row";
 
 // SPEC-041 CA-6 e2e:db, polling only (the socket closed): a Decision that
