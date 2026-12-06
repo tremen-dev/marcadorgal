@@ -8,7 +8,9 @@
 // Never reads .env: the remote project is production (ADR-014 §1).
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { currentXornada, seasonOf } from "../src/board/current.ts";
+import { seasonOf } from "../src/board/current.ts";
+// SPEC-113: the rows of / over the index of the season (summary in between).
+import { homeRows as currentXornada } from "../src/board/fixtures/index-helpers.ts";
 import { readSeasons } from "../src/calendar/files.ts";
 import { loadSeason } from "../src/calendar/load.ts";
 import { createSql } from "../src/db/connect.ts";
