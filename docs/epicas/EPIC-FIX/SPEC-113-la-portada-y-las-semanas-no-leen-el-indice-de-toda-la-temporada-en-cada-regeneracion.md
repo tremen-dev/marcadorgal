@@ -2,12 +2,13 @@
 id: SPEC-113
 tipo: spec
 epica: EPIC-FIX
-estado: en-progreso
+estado: en-revision
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-12-06, por: sdd-arquitecto}
   - {estado: aprobada, fecha: 2026-12-06, por: Alberto Fojo}
   - {estado: en-progreso, fecha: 2026-12-06, por: sdd-implementador}
+  - {estado: en-revision, fecha: 2026-12-06, por: sdd-implementador}
 ---
 # SPEC-113 — La portada y las semanas no leen el índice de toda la temporada en cada regeneración
 
