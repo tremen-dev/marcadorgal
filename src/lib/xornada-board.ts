@@ -1,5 +1,5 @@
 import { seasonOf } from "../board/current.ts";
-import { type IndexReader, readHome } from "../board/week-read.ts";
+import { readHome, type XornadaReader } from "../board/week-read.ts";
 import type { Neighbours } from "../board/weeks.ts";
 import { nowInstant } from "../clock.ts";
 import type { Locale } from "../i18n/index.ts";
@@ -24,7 +24,7 @@ import {
 export type BoardExplorer = WomenExplorer;
 
 export type BoardReadDeps = {
-  reader: IndexReader | null;
+  reader: XornadaReader | null;
   explorer: BoardExplorer;
   now: Instant;
   aliases?: AliasFile | null;

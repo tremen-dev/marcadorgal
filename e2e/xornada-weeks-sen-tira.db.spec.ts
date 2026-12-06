@@ -2,18 +2,16 @@ import { expect, type Page, test } from "@playwright/test";
 import postgres from "postgres";
 import { LOCAL_DATABASE_URL, noStripPort } from "../playwright.db.config";
 import { seasonOf } from "../src/board/current";
+import { indexWeeks } from "../src/board/fixtures/index-helpers";
 import type { XornadaIndexEntry } from "../src/board/row";
-import {
-  homeArrows,
-  homeWeek,
-  seasonWeeks,
-  weekXornada,
-} from "../src/board/weeks";
 import { xornadaHeading } from "../src/components/xornada/labels";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
 import { xornadaDays } from "../src/xornada/view";
 import { openFilters } from "./filters-panel";
+
+// SPEC-113: the weeks over the summary per round of the index.
+const { homeArrows, homeWeek, seasonWeeks, weekXornada } = indexWeeks;
 
 // SPEC-072 CA-3, CA-4, CA-5: ‹ and › over the e2e:db seed, served as in
 // production (SHOW_DAY_STRIP empty, noStripPort): they flank the title.

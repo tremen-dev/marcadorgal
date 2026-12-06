@@ -2,8 +2,11 @@ import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 import { LOCAL_DATABASE_URL } from "../playwright.db.config";
 import { seasonOf } from "../src/board/current";
+import { indexWeeks } from "../src/board/fixtures/index-helpers";
 import type { XornadaIndexEntry } from "../src/board/row";
-import { homeArrows, weekXornada } from "../src/board/weeks";
+
+// SPEC-113: the weeks over the summary per round of the index.
+const { homeArrows, weekXornada } = indexWeeks;
 
 // SPEC-060 CA-6 (V-6) over the local Supabase with the e2e:db seed: a match
 // of a past week with a final and goals in match_goals, as historico:sync

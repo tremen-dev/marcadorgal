@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { indexWeeks } from "./fixtures/index-helpers";
 import {
   BAR_ATM_ID,
   primeraIndex,
   RSO_RMA_ID,
 } from "./fixtures/primera-2026-12-02";
-import { homeArrows, homeWeek, homeWeeks, weekXornada } from "./weeks";
+
+// SPEC-113: over the summary per round of the index.
+const { homeArrows, homeWeek, homeWeeks, weekXornada } = indexWeeks;
 
 // SPEC-111 CA-6: the matches that enter / by CA-1/CA-2 (another round played
 // today) are not a chosen round, so the mixed home (SPEC-092 CA-1/CA-2) and

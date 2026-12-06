@@ -1,6 +1,12 @@
-import { currentRound } from "../calendar/current-round.ts";
-import type { Instant, PublicMatch } from "../model/index.ts";
-import type { XornadaIndexEntry } from "./row.ts";
+import { closestRound } from "../calendar/current-round.ts";
+import type { CompetitionId, Instant, PublicMatch } from "../model/index.ts";
+import {
+  type HomeSelection,
+  madridDayBounds,
+  type RoundRef,
+  type RoundSummary,
+  type XornadaReader,
+} from "./rounds.ts";
 
 // «La xornada actual» (SPEC-020 CA-5, H-1, H-2). Pure: no clock, no db. It
 // does not exist as one set across competitions (ADR-014 §5), so it is chosen
@@ -8,7 +14,8 @@ import type { XornadaIndexEntry } from "./row.ts";
 // lower on a tie, as calendario:xornada) plus the live matches of other
 // rounds of that competition (a postponed match played midweek), plus
 // (SPEC-111 CA-1, H-2) the matches of other rounds whose kickoff falls today,
-// the civil date of Europe/Madrid, whatever their state.
+// the civil date of Europe/Madrid, whatever their state. SPEC-113: chosen
+// over the summary per round; the rows come from the selection.
 
 // Seasons start in summer: before July the season began the previous year
 // (the rule of calendario:xornada).
@@ -19,51 +26,44 @@ export function seasonOf(now: Instant): string {
   return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
 }
 
-const MADRID_DATE = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Madrid",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-// The civil date of an instant in Europe/Madrid, YYYY-MM-DD (en-CA).
-const madridDay = (instant: Instant): string =>
-  MADRID_DATE.format(new Date(instant));
-
-export function currentXornada<T extends XornadaIndexEntry>(
-  index: readonly T[],
+// The round of currentRound per competition of the season of now.
+export function chosenRounds(
+  rounds: readonly RoundSummary[],
   now: Instant,
-): T[] {
+): RoundRef[] {
   const season = seasonOf(now);
-  const byCompetition = new Map<string, T[]>();
-  for (const e of index) {
-    if (e.season !== season) continue;
-    const group = byCompetition.get(e.competitionId) ?? [];
-    group.push(e);
-    byCompetition.set(e.competitionId, group);
+  const byCompetition = new Map<CompetitionId, RoundSummary[]>();
+  for (const r of rounds) {
+    if (r.season !== season) continue;
+    const group = byCompetition.get(r.competitionId) ?? [];
+    group.push(r);
+    byCompetition.set(r.competitionId, group);
   }
-  const round = new Map<string, number | null>();
-  for (const [competition, group] of byCompetition)
-    round.set(competition, currentRound(group, now));
-  const today = madridDay(now);
-  return index.filter(
-    (e) =>
-      e.season === season &&
-      (e.round === round.get(e.competitionId) ||
-        e.status === "live" ||
-        madridDay(e.kickoff) === today),
-  );
+  const chosen: RoundRef[] = [];
+  for (const [competitionId, group] of byCompetition) {
+    const round = closestRound(group, now);
+    if (round !== null) chosen.push({ competitionId, round });
+  }
+  return chosen;
 }
 
-// The reader is passed in (SPEC-020 CA-7): the index of the season of now,
-// the selection, and then the full rows of the selected matches only.
+export function currentXornada(
+  rounds: readonly RoundSummary[],
+  now: Instant,
+): HomeSelection {
+  return {
+    season: seasonOf(now),
+    rounds: chosenRounds(rounds, now),
+    ...madridDayBounds(now),
+  };
+}
+
+// The reader is passed in (SPEC-020 CA-7): the summary of the season of
+// now, the selection, and then the full rows of the selection only.
 export async function readCurrentXornada(
-  reader: {
-    index(season: string): Promise<XornadaIndexEntry[]>;
-    matches(ids: readonly string[]): Promise<PublicMatch[]>;
-  },
+  reader: Pick<XornadaReader, "rounds" | "homeMatches">,
   now: Instant,
 ): Promise<PublicMatch[]> {
-  const index = await reader.index(seasonOf(now));
-  return reader.matches(currentXornada(index, now).map((e) => e.matchId));
+  const rounds = await reader.rounds(seasonOf(now));
+  return reader.homeMatches(currentXornada(rounds, now));
 }

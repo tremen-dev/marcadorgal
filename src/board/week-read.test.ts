@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PublicMatch } from "@/model";
+import { indexReader } from "./fixtures/index-helpers";
 import {
   BAR_ATM_ID,
   primeraIndex,
@@ -8,8 +9,9 @@ import {
 import type { XornadaIndexEntry } from "./row";
 import { readHome, readWeekPage } from "./week-read";
 
-// SPEC-027 CA-2, CA-3 (N-1): the same two reads as today, index(season) and
-// matches(ids), at most once each per render; a failed read is unavailable.
+// SPEC-027 CA-2, CA-3 (N-1): two reads, at most once each per render; a
+// failed read is unavailable. SPEC-113: rounds(season), then the rows of
+// the selection (homeMatches) or of the rounds of the week (roundMatches).
 
 const entry = (round: number, kickoff: string): XornadaIndexEntry =>
   ({
@@ -29,24 +31,46 @@ const index = [
 const now = "2026-10-10T17:00:00Z";
 const match = (id: string) => ({ matchId: id }) as unknown as PublicMatch;
 
-function fakeReader(fail?: "index" | "matches") {
+// A reader over `rows` that records each read: the season, and the ids of
+// the rows each second read brings.
+function recording(
+  rows: readonly XornadaIndexEntry[],
+  fail?: "index" | "matches",
+) {
   const calls: unknown[] = [];
+  const inner = indexReader(
+    () => rows,
+    (entries) => entries.map((e) => match(e.matchId)),
+  );
+  const ids = (out: PublicMatch[]) => out.map((m) => m.matchId as string);
   return {
     calls,
     reader: {
-      async index(season: string) {
+      async rounds(season: string) {
         calls.push(["index", season]);
         if (fail === "index") throw new Error("down");
-        return index;
+        return inner.rounds(season);
       },
-      async matches(ids: readonly string[]) {
-        calls.push(["matches", [...ids]]);
+      async homeMatches(selection: Parameters<typeof inner.homeMatches>[0]) {
         if (fail === "matches") throw new Error("down");
-        return ids.map(match);
+        const out = await inner.homeMatches(selection);
+        calls.push(["matches", ids(out)]);
+        return out;
+      },
+      async roundMatches(
+        season: string,
+        rounds: Parameters<typeof inner.roundMatches>[1],
+      ) {
+        if (fail === "matches") throw new Error("down");
+        const out = await inner.roundMatches(season, rounds);
+        calls.push(["matches", ids(out)]);
+        return out;
       },
     },
   };
 }
+
+const fakeReader = (fail?: "index" | "matches") => recording(index, fail);
 
 describe("SPEC-027 readHome", () => {
   it("the current xornada and the arrows of the home week, from one index", async () => {
@@ -84,14 +108,10 @@ describe("SPEC-027 readWeekPage", () => {
       matchId: "segunda-6-10-17",
       goals: [{ team: "home", player: "Hugo Rama", minute: 55 }],
     } as unknown as PublicMatch;
-    const reader = {
-      async index() {
-        return index;
-      },
-      async matches() {
-        return [matchWithGoals];
-      },
-    };
+    const reader = indexReader(
+      () => index,
+      () => [matchWithGoals],
+    );
     const out = await readWeekPage(reader, "2026-10-17", "gl", now);
     expect(out.kind).toBe("page");
     if (out.kind === "page") {
@@ -130,17 +150,11 @@ describe("SPEC-027 readWeekPage", () => {
 describe("SPEC-111 CA-8 readHome with another round played today", () => {
   it("asks for the whole J15 + RSO–RMA + BAR–ATM", async () => {
     const primera = primeraIndex("live", "scheduled");
-    const asked: string[][] = [];
-    const reader = {
-      index: async () => primera,
-      matches: async (ids: readonly string[]) => {
-        asked.push([...ids]);
-        return [];
-      },
-    };
+    const { reader, calls } = recording(primera);
     await readHome(reader, "2026-12-02T19:00:00Z", "gl");
+    const asked = calls.filter((c) => (c as unknown[])[0] === "matches");
     expect(asked).toHaveLength(1);
-    expect([...asked[0]].sort()).toEqual(
+    expect([...((asked[0] as unknown[])[1] as string[])].sort()).toEqual(
       [
         ...primera.filter((e) => e.round === 15).map((e) => e.matchId),
         RSO_RMA_ID,

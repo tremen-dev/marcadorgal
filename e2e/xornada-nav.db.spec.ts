@@ -3,10 +3,13 @@ import { expect, type Page, test } from "@playwright/test";
 import postgres from "postgres";
 import { LOCAL_DATABASE_URL } from "../playwright.db.config";
 import { seasonOf } from "../src/board/current";
+import { indexWeeks } from "../src/board/fixtures/index-helpers";
 import type { XornadaIndexEntry } from "../src/board/row";
-import { homeArrows } from "../src/board/weeks";
 import { xornadaHeading } from "../src/components/xornada/labels";
 import { xornadaDays } from "../src/xornada/view";
+
+// SPEC-113: the weeks over the summary per round of the index.
+const { homeArrows } = indexWeeks;
 
 // SPEC-028 CA-4 and CA-6 over the local Supabase with the e2e:db seed: the
 // logo goes back to the initial state of / (/es) from a filtered, folded,

@@ -1,7 +1,7 @@
 import type { Locale } from "../i18n/index.ts";
-import type { Instant, MatchId } from "../model/index.ts";
+import type { Instant } from "../model/index.ts";
 import { seasonOf } from "./current.ts";
-import type { XornadaIndexEntry } from "./row.ts";
+import type { RoundRef, RoundSummary } from "./rounds.ts";
 import {
   homeWeek,
   type Neighbours,
@@ -14,8 +14,9 @@ import {
 
 // SPEC-027 CA-3 (H-2, H-3, H-5): the answer of /xornada/[fecha] and
 // /es/xornada/[fecha]. Pure, in two steps: the date (and the season of now)
-// decides 404 and 308 (nothing is read); the week over the index of the season of now
-// decides 307, 404 or the page.
+// decides 404 and 308 (nothing is read); the week over the summary per round
+// of the season of now (SPEC-113) decides 307, 404 or the page, whose rows
+// are those of its rounds.
 
 export type WeekParam =
   | { kind: "notFound" }
@@ -27,7 +28,7 @@ export type WeekPage =
   | { kind: "redirect"; status: 307; location: string }
   // No reader, or the read failed: said in words, as on / (D-9).
   | { kind: "unavailable" }
-  | { kind: "page"; matchIds: MatchId[]; arrows: Neighbours };
+  | { kind: "page"; rounds: RoundRef[]; arrows: Neighbours };
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -75,10 +76,10 @@ export function weekPage(
   week: string,
   locale: Locale,
   now: Instant,
-  index: readonly XornadaIndexEntry[] | null,
+  rounds: readonly RoundSummary[] | null,
 ): WeekPage {
-  if (index === null) return { kind: "unavailable" };
-  const season = index.filter((e) => e.season === seasonOf(now));
+  if (rounds === null) return { kind: "unavailable" };
+  const season = rounds.filter((e) => e.season === seasonOf(now));
   const home = homeWeek(season, now);
   if (week === home)
     return {
@@ -89,7 +90,10 @@ export function weekPage(
   if (!seasonWeeks(season).includes(week)) return { kind: "notFound" };
   return {
     kind: "page",
-    matchIds: weekXornada(season, week).map((e) => e.matchId),
+    rounds: weekXornada(season, week).map(({ competitionId, round }) => ({
+      competitionId,
+      round,
+    })),
     arrows: weekArrows(season, week, now, locale),
   };
 }
