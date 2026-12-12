@@ -29,20 +29,32 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: `${CAPTURES}/${name}.png` });
 }
 
+// The build's minifier writes hex in lower case.
+const sameHex = (hex: string): RegExp => new RegExp(`^${hex}$`, "i");
+
 const momentOf = (page: Page) =>
   page.evaluate(() => document.documentElement.getAttribute("data-momento"));
 
-// Records data-momento when <body> is inserted and every value it ever takes.
+// Records data-momento when <body> is inserted, every value it takes from
+// then on, and every value it ever takes (the parser's <html> carries the
+// server's noite before the head script runs; nothing is painted before
+// <body>).
+type Watch = {
+  __atBody?: string | null;
+  __seen: string[];
+  __fromBody: string[];
+};
 const watchMoment = () => {
-  const w = window as unknown as { __atBody?: string | null; __seen: string[] };
+  const w = window as unknown as Watch;
   w.__seen = [];
+  w.__fromBody = [];
   new MutationObserver(() => {
     const html = document.documentElement;
     if (!html) return;
     const now = html.getAttribute("data-momento") ?? "";
     if (w.__seen.at(-1) !== now) w.__seen.push(now);
-    if (w.__atBody === undefined && document.body)
-      w.__atBody = html.getAttribute("data-momento");
+    if (w.__atBody === undefined && document.body) w.__atBody = now;
+    if (document.body && w.__fromBody.at(-1) !== now) w.__fromBody.push(now);
   }).observe(document, {
     childList: true,
     subtree: true,
@@ -53,11 +65,8 @@ const watchMoment = () => {
 
 const watched = (page: Page) =>
   page.evaluate(() => {
-    const w = window as unknown as {
-      __atBody?: string | null;
-      __seen: string[];
-    };
-    return { atBody: w.__atBody, seen: w.__seen };
+    const w = window as unknown as Watch;
+    return { atBody: w.__atBody, seen: w.__seen, fromBody: w.__fromBody };
   });
 
 const consoleErrors = (page: Page): string[] => {
@@ -112,16 +121,16 @@ test.describe("SPEC-115 CA-5 no flash: the moment is set before <body>", () => {
       await page.addInitScript(watchMoment);
       await page.clock.install({ time: at(HOUR_OF[moment]) });
       await page.goto("/");
-      const { atBody, seen } = await watched(page);
+      const { atBody, fromBody } = await watched(page);
       expect(atBody).toBe(moment);
-      expect(seen).toEqual([moment]);
+      expect(fromBody).toEqual([moment]);
       await expect(page.locator("html")).toHaveCSS(
         "color-scheme",
         moment === "dia" ? "light" : "dark",
       );
       await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
         "content",
-        MOMENTS[moment].bgElevated.value,
+        sameHex(MOMENTS[moment].bgElevated.value),
       );
     });
 
@@ -136,9 +145,10 @@ test.describe("SPEC-115 CA-5 no flash: the moment is set before <body>", () => {
     await page.addInitScript(watchMoment);
     await page.clock.install({ time: at("10:00:00") });
     await page.goto("/");
-    const { atBody, seen } = await watched(page);
+    const { atBody, seen, fromBody } = await watched(page);
     expect(atBody).toBe("noite");
     expect(seen).not.toContain("dia");
+    expect(fromBody).toEqual(["noite"]);
     await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
     await context.close();
   });
@@ -351,7 +361,7 @@ test.describe("SPEC-115 CA-7 automático follows the clock and the system, live"
     await expect(page.locator("html")).toHaveAttribute("data-momento", "seran");
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
       "content",
-      MOMENTS.seran.bgElevated.value,
+      sameHex(MOMENTS.seran.bgElevated.value),
     );
   });
 
@@ -488,7 +498,15 @@ test.describe("SPEC-115 CA-8 the field", () => {
         radial: 0,
       });
       if (moment === "dia") {
-        const row = await rowOf(page, 600);
+        // A row between the last card and the footer: only the field.
+        const y = await page.evaluate(() => {
+          const main = document.querySelector("main")?.getBoundingClientRect();
+          const foot = document
+            .querySelector('[data-testid="app-footer"]')
+            ?.getBoundingClientRect();
+          return Math.floor(((main?.bottom ?? 0) + (foot?.top ?? 0)) / 2);
+        });
+        const row = await rowOf(page, y);
         expect(runs(row).map(([c, n]) => [c, n])).toEqual(
           Array.from({ length: 8 }, (_, i) => [stripes[i % 2], 45]),
         );
@@ -530,18 +548,30 @@ test.describe("SPEC-115 CA-8 the field", () => {
   });
 });
 
-// Measured on main (2d8ddc0) with `next start`, no reader: what / requests.
+// Measured on main (2d8ddc0, `next build` + `next start`, no reader) the
+// 2026-12-12: the document, the seven faces, two stylesheets and eleven
+// scripts. Chunk names are hashes, so the chunks are counted by kind.
 const MAIN_RESOURCES = {
-  outsideNext: ["/"],
-  css: 0,
-  js: 0,
+  outsideNext: [
+    "/",
+    "/fonts/Caveat-Regular.woff2",
+    "/fonts/Geist-ExtraBold.woff2",
+    "/fonts/Geist-Medium.woff2",
+    "/fonts/Geist-Regular.woff2",
+    "/fonts/Geist-SemiBold.woff2",
+    "/fonts/GeistMono-Medium.woff2",
+    "/fonts/GeistMono-SemiBold.woff2",
+  ],
+  css: 2,
+  js: 11,
 };
 
 // SPEC-115 CA-9: solid surfaces, and no text on the field.
 type Kind = "header" | "filters" | "block" | "footer";
 const SURFACE_PAGES: { url: (base: string) => string; kinds: Kind[] }[] = [
-  { url: () => "/", kinds: ["header", "filters", "footer"] },
-  { url: () => "/es", kinds: ["header", "filters", "footer"] },
+  // Without a reader / is served unavailable: no filter bar, no columns.
+  { url: () => "/", kinds: ["header", "footer"] },
+  { url: () => "/es", kinds: ["header", "footer"] },
   {
     url: () => "/demo/xornada",
     kinds: ["header", "filters", "block", "footer"],
@@ -613,7 +643,7 @@ async function checkSurfaces(browser: Browser, moment: Moment, width: number) {
     expect(bare, where).toEqual([]);
     await capture(
       page,
-      `ca9-${moment}-${width}-${url("").replace(/\W+/g, "_")}`,
+      `ca9-${moment}-${width}-${new URL(url(""), "http://x").pathname.replace(/\W+/g, "_")}`,
     );
   }
   await context.close();
