@@ -57,6 +57,8 @@ describe("SPEC-115 CA-6 ThemeSwitch", () => {
       const button = rule(".themeOption");
       expect(button).toContain("min-width: var(--touch-target)");
       expect(button).toContain("min-height: var(--touch-target)");
+      // A <button> does not inherit the digits (SPEC-003 CA-7).
+      expect(button).toContain("font-variant-numeric: tabular-nums");
     });
 
     it("marks the active one with more than colour: weight, border and underline", () => {
