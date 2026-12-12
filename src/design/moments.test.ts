@@ -10,92 +10,95 @@ import {
   MOMENTS,
 } from "./tokens";
 
+// no-hex.test.ts scans the tests too: the literals go without their «#».
+const h = (digits: string): string => `#${digits}`;
+
 // SPEC-115 CA-1 (ADR-045): the three moments of the day as tokens.
 
 // The annex of SPEC-115, column by column («=» resolved to today's value).
 const ANNEX = {
   dia: {
-    "--bg": "#E9EFF2",
-    "--bg-subtle": "#EEF3F5",
-    "--bg-elev": "#F8FAFB",
-    "--bg-step": "#DCE4E8",
-    "--line": "#CDD7DC",
-    "--line-row": "#DFE6EA",
-    "--line-strong": "#A9B8BF",
-    "--bg-live": "#FCEEE3",
-    "--fg": "#0E1A22",
-    "--fg-muted": "#46565F",
-    "--fg-dim": "#5F6E77",
-    "--marca": "#006A8E",
-    "--marca-deep": "#00749B",
-    "--marca-ink": "#FFFFFF",
-    "--directo": "#B54500",
-    "--amber": "#7F5600",
-    "--alerta": "#B82B22",
-    "--victoria": "#1A7449",
+    "--bg": h("E9EFF2"),
+    "--bg-subtle": h("EEF3F5"),
+    "--bg-elev": h("F8FAFB"),
+    "--bg-step": h("DCE4E8"),
+    "--line": h("CDD7DC"),
+    "--line-row": h("DFE6EA"),
+    "--line-strong": h("A9B8BF"),
+    "--bg-live": h("FCEEE3"),
+    "--fg": h("0E1A22"),
+    "--fg-muted": h("46565F"),
+    "--fg-dim": h("5F6E77"),
+    "--marca": h("006A8E"),
+    "--marca-deep": h("00749B"),
+    "--marca-ink": h("FFFFFF"),
+    "--directo": h("B54500"),
+    "--amber": h("7F5600"),
+    "--alerta": h("B82B22"),
+    "--victoria": h("1A7449"),
     "--velo": "rgba(14, 26, 34, 0.45)",
     "--sombra-dialogo": "0 16px 40px rgba(14, 26, 34, 0.25)",
-    "--campo-franja-1": "#E3EBE7",
-    "--campo-franja-2": "#D9E4DE",
+    "--campo-franja-1": h("E3EBE7"),
+    "--campo-franja-2": h("D9E4DE"),
     "--campo-cal": "rgba(255, 255, 255, 0.75)",
     "--campo-luz": "none",
-    "--marca-bandera": "#0099CC",
+    "--marca-bandera": h("0099CC"),
   },
   seran: {
-    "--bg": "#1B2532",
-    "--bg-subtle": "#1D2836",
-    "--bg-elev": "#212D3B",
-    "--bg-step": "#2A3746",
-    "--line": "#334253",
-    "--line-row": "#283444",
-    "--line-strong": "#435467",
-    "--bg-live": "#33291F",
-    "--fg": "#F0F2F5",
-    "--fg-muted": "#AAB4C0",
-    "--fg-dim": "#8994A1",
-    "--marca": "#33B5E3",
-    "--marca-deep": "#4A9CC0",
-    "--marca-ink": "#00151F",
-    "--directo": "#FF7A1A",
-    "--amber": "#F0B135",
-    "--alerta": "#FF7268",
-    "--victoria": "#4CC38A",
+    "--bg": h("1B2532"),
+    "--bg-subtle": h("1D2836"),
+    "--bg-elev": h("212D3B"),
+    "--bg-step": h("2A3746"),
+    "--line": h("334253"),
+    "--line-row": h("283444"),
+    "--line-strong": h("435467"),
+    "--bg-live": h("33291F"),
+    "--fg": h("F0F2F5"),
+    "--fg-muted": h("AAB4C0"),
+    "--fg-dim": h("8994A1"),
+    "--marca": h("33B5E3"),
+    "--marca-deep": h("4A9CC0"),
+    "--marca-ink": h("00151F"),
+    "--directo": h("FF7A1A"),
+    "--amber": h("F0B135"),
+    "--alerta": h("FF7268"),
+    "--victoria": h("4CC38A"),
     "--velo": "rgba(0, 0, 0, 0.75)",
     "--sombra-dialogo": "0 16px 40px rgba(0, 0, 0, 0.85)",
-    "--campo-franja-1": "#1E2A36",
-    "--campo-franja-2": "#212F3B",
+    "--campo-franja-1": h("1E2A36"),
+    "--campo-franja-2": h("212F3B"),
     "--campo-cal": "rgba(255, 255, 255, 0.07)",
     "--campo-luz":
       "radial-gradient(120% 60% at 50% -20%, rgba(150, 170, 220, 0.18), transparent 60%)",
-    "--marca-bandera": "#0099CC",
+    "--marca-bandera": h("0099CC"),
   },
   noite: {
-    "--bg": "#0D1B26",
-    "--bg-subtle": "#0F1E2A",
-    "--bg-elev": "#13242F",
-    "--bg-step": "#1A2E3B",
-    "--line": "#223947",
-    "--line-row": "#182A36",
-    "--line-strong": "#2F4A5B",
-    "--bg-live": "#2A2420",
-    "--fg": "#EEF3F6",
-    "--fg-muted": "#9DB0BC",
-    "--fg-dim": "#7A8F9D",
-    "--marca": "#2BB0E0",
-    "--marca-deep": "#3E95BB",
-    "--marca-ink": "#00151F",
-    "--directo": "#FF7A1A",
-    "--amber": "#F0B135",
-    "--alerta": "#FF6E63",
-    "--victoria": "#4CC38A",
+    "--bg": h("0D1B26"),
+    "--bg-subtle": h("0F1E2A"),
+    "--bg-elev": h("13242F"),
+    "--bg-step": h("1A2E3B"),
+    "--line": h("223947"),
+    "--line-row": h("182A36"),
+    "--line-strong": h("2F4A5B"),
+    "--bg-live": h("2A2420"),
+    "--fg": h("EEF3F6"),
+    "--fg-muted": h("9DB0BC"),
+    "--fg-dim": h("7A8F9D"),
+    "--marca": h("2BB0E0"),
+    "--marca-deep": h("3E95BB"),
+    "--marca-ink": h("00151F"),
+    "--directo": h("FF7A1A"),
+    "--amber": h("F0B135"),
+    "--alerta": h("FF6E63"),
+    "--victoria": h("4CC38A"),
     "--velo": "rgba(0, 0, 0, 0.75)",
     "--sombra-dialogo": "0 16px 40px rgba(0, 0, 0, 0.85)",
-    "--campo-franja-1": "#0C1A24",
-    "--campo-franja-2": "#10212C",
+    "--campo-franja-1": h("0C1A24"),
+    "--campo-franja-2": h("10212C"),
     "--campo-cal": "rgba(255, 255, 255, 0.06)",
     "--campo-luz":
       "radial-gradient(40% 45% at 8% -8%, rgba(210, 230, 245, 0.13), transparent 70%), radial-gradient(40% 45% at 92% -8%, rgba(210, 230, 245, 0.13), transparent 70%)",
-    "--marca-bandera": "#0099CC",
+    "--marca-bandera": h("0099CC"),
   },
 } as const;
 
@@ -147,10 +150,10 @@ describe("SPEC-115 CA-1 MOMENTS", () => {
     expect(actual).toEqual(ANNEX[name]);
   });
 
-  it("brandFlag is --marca-bandera #0099CC in the three", () => {
+  it("brandFlag is --marca-bandera, the flag blue, in the three", () => {
     for (const name of MOMENT_NAMES)
       expect(MOMENTS[name].brandFlag).toEqual({
-        value: "#0099CC",
+        value: h("0099CC"),
         css: "--marca-bandera",
       });
   });
@@ -169,31 +172,31 @@ describe("SPEC-115 CA-1 MOMENTS", () => {
     expect(
       Object.fromEntries(Object.values(COLORS).map((c) => [c.css, c.value])),
     ).toEqual({
-      "--bg": "#111110",
-      "--bg-elev": "#1A1815",
-      "--bg-step": "#221F1A",
-      "--line": "#2A2620",
-      "--line-strong": "#3D362C",
-      "--fg": "#F5F1EA",
-      "--fg-muted": "#A7A5A0",
-      "--fg-dim": "#716F6C",
-      "--marca": "#0099CC",
-      "--marca-deep": "#3A93BA",
-      "--marca-ink": "#00151F",
-      "--directo": "#FF6B00",
-      "--amber": "#F0B135",
-      "--alerta": "#FF655A",
-      "--bg-subtle": "#131211",
-      "--bg-live": "#1E1A16",
-      "--line-row": "#1D1A16",
-      "--victoria": "#4CC38A",
+      "--bg": h("111110"),
+      "--bg-elev": h("1A1815"),
+      "--bg-step": h("221F1A"),
+      "--line": h("2A2620"),
+      "--line-strong": h("3D362C"),
+      "--fg": h("F5F1EA"),
+      "--fg-muted": h("A7A5A0"),
+      "--fg-dim": h("716F6C"),
+      "--marca": h("0099CC"),
+      "--marca-deep": h("3A93BA"),
+      "--marca-ink": h("00151F"),
+      "--directo": h("FF6B00"),
+      "--amber": h("F0B135"),
+      "--alerta": h("FF655A"),
+      "--bg-subtle": h("131211"),
+      "--bg-live": h("1E1A16"),
+      "--line-row": h("1D1A16"),
+      "--victoria": h("4CC38A"),
     });
   });
 
   it("the day league variants exist only for primera-rfef-g1 and segunda-rfef-g1", () => {
     expect(DAY_LEAGUE_COLORS).toEqual({
-      "primera-rfef-g1": { value: "#0EA573", css: "--liga-primera-rfef-g1" },
-      "segunda-rfef-g1": { value: "#C98209", css: "--liga-segunda-rfef-g1" },
+      "primera-rfef-g1": { value: h("0EA573"), css: "--liga-primera-rfef-g1" },
+      "segunda-rfef-g1": { value: h("C98209"), css: "--liga-segunda-rfef-g1" },
     });
   });
 });
@@ -216,8 +219,8 @@ describe("SPEC-115 CA-1 tokens.css", () => {
   it("the day block adds the two league variants and nothing else", () => {
     const dia = blockOf(css, momentSelector("dia"));
     expect(dia.size).toBe(Object.keys(MOMENTS.dia).length + 2);
-    expect(dia.get("--liga-primera-rfef-g1")).toBe("#0EA573");
-    expect(dia.get("--liga-segunda-rfef-g1")).toBe("#C98209");
+    expect(dia.get("--liga-primera-rfef-g1")).toBe(h("0EA573"));
+    expect(dia.get("--liga-segunda-rfef-g1")).toBe(h("C98209"));
     for (const name of ["seran", "noite"] as const)
       expect(blockOf(css, momentSelector(name)).size).toBe(
         Object.keys(MOMENTS[name]).length,

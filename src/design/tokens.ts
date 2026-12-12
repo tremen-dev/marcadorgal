@@ -101,7 +101,10 @@ const moment = (
   values: Readonly<Record<MomentToken, string>>,
 ): Readonly<Record<MomentToken, Color>> =>
   Object.fromEntries(
-    MOMENT_KEYS.map((key) => [key, { value: values[key], css: MOMENT_CSS[key] }]),
+    MOMENT_KEYS.map((key) => [
+      key,
+      { value: values[key], css: MOMENT_CSS[key] },
+    ]),
   ) as Record<MomentToken, Color>;
 
 const BRAND_FLAG = "#0099CC";

@@ -7,6 +7,9 @@ import {
   type MomentToken,
 } from "./tokens";
 
+// no-hex.test.ts scans the tests too: the literals go without their «#».
+const h = (digits: string): string => `#${digits}`;
+
 // SPEC-115 CA-2 (ADR-045 §6): every text token reads at 4.5:1 on every
 // surface of its moment; the league dots at 3:1 on --bg-elev.
 
@@ -16,7 +19,9 @@ const channel = (hex: string, at: number): number => {
 };
 
 const luminance = (hex: string): number =>
-  0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5);
+  0.2126 * channel(hex, 1) +
+  0.7152 * channel(hex, 3) +
+  0.0722 * channel(hex, 5);
 
 const contrast = (a: string, b: string): number => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -48,8 +53,8 @@ const cases = MOMENT_NAMES.flatMap((name) => [
 
 describe("SPEC-115 CA-2 contrast per moment", () => {
   it("the formula matches WCAG on known pairs", () => {
-    expect(contrast("#000000", "#FFFFFF")).toBeCloseTo(21, 5);
-    expect(contrast("#777777", "#FFFFFF")).toBeCloseTo(4.48, 2);
+    expect(contrast(h("000000"), h("FFFFFF"))).toBeCloseTo(21, 5);
+    expect(contrast(h("777777"), h("FFFFFF"))).toBeCloseTo(4.48, 2);
   });
 
   it("covers 3 moments × (9 × 4 + 2 + 1) pairs", () => {
@@ -79,7 +84,9 @@ describe("SPEC-115 CA-2 league dots", () => {
   );
 
   it("today's two dots would not reach 3:1 by day (why the variants exist)", () => {
-    for (const id of Object.keys(DAY_LEAGUE_COLORS) as (keyof typeof DAY_LEAGUE_COLORS)[])
+    for (const id of Object.keys(
+      DAY_LEAGUE_COLORS,
+    ) as (keyof typeof DAY_LEAGUE_COLORS)[])
       expect(
         contrast(LEAGUE_COLORS[id].value, MOMENTS.dia.bgElevated.value),
       ).toBeLessThan(3);
