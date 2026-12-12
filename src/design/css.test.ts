@@ -10,14 +10,20 @@ describe("CA-5 generated CSS", () => {
     expect(css).toBe(readFileSync("src/design/tokens.css", "utf8"));
   });
 
-  it("starts with the generated header and has a single :root block", () => {
+  // SPEC-115 CA-1: :root, then one block per moment of the day.
+  it("starts with the generated header, a single :root block and the three moments", () => {
     expect(
       css.startsWith(
-        "/* GENERATED from tokens.ts by tools/tokens-css.mjs — do not edit */\n",
+        "/* GENERATED from tokens.ts by tools/tokens-css.mjs — do not edit */\n:root {\n",
       ),
     ).toBe(true);
     expect(css.match(/:root\s*\{/g)).toHaveLength(1);
-    expect(css.match(/\{/g)).toHaveLength(1);
+    expect(css.match(/\{/g)).toHaveLength(4);
+    expect(css.match(/\[data-momento="(dia|seran|noite)"\] \{/g)).toEqual([
+      '[data-momento="dia"] {',
+      '[data-momento="seran"] {',
+      '[data-momento="noite"] {',
+    ]);
   });
 
   it("declares the variables the spec names", () => {
