@@ -74,7 +74,7 @@ export function XornadaBody({
       />
       {!hasRows && <div className={styles.titleSpace} />}
       {hasRows && (
-        <div className={styles.controls}>
+        <div className={styles.controls} data-surface="filters">
           {showDayStrip && (
             <DayStrip days={days} locale={locale} arrows={arrows} />
           )}

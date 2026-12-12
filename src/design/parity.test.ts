@@ -99,8 +99,8 @@ describe("SPEC-115 CA-3 parity of the moments with docs/diseno/_tokens.css", () 
   describe.each(MOMENT_NAMES)("%s", (name) => {
     const inSystem = momentOf(systemCss, name);
     const inGenerated = momentOf(generatedCss, name);
-    const inTokens = new Map(
-      Object.values(MOMENTS[name]).map((c) => [c.css, c.value] as const),
+    const inTokens = new Map<string, string>(
+      Object.values(MOMENTS[name]).map((c) => [c.css, c.value]),
     );
 
     it("the system has the block, with --marca-bandera and the field", () => {

@@ -1,12 +1,17 @@
 import { mkdirSync } from "node:fs";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { weekOf } from "../src/board/weeks";
-import { COLORS } from "../src/design/tokens";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
 import { DEMO_MATCHES } from "../src/xornada/demo";
 import { madridDate } from "../src/xornada/view";
 import { openFilters } from "./filters-panel";
+import { WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-033 over the demonstration (Friday 2 to Monday 5 of October 2026;
 // «now» is Saturday 3): chronological rows, the Equipo galego mark and the
@@ -41,8 +46,8 @@ const rgb = (value: string): string => {
   );
   return `rgb(${r}, ${g}, ${b})`;
 };
-const BRAND = rgb(COLORS.brand.value);
-const BRAND_DEEP = rgb(COLORS.brandDeep.value);
+const BRAND = rgb(WORN_COLORS.brand.value);
+const BRAND_DEEP = rgb(WORN_COLORS.brandDeep.value);
 
 // What the screen must show, computed from the data, not from the view.
 function expected(dict: typeof gl | typeof es) {
@@ -213,7 +218,7 @@ for (const route of routes) {
             .locator('[data-status="finished"]')
             .getByTestId("match-margin-sub")
             .first();
-          await expect(date).toHaveCSS("color", rgb(COLORS.fgDim.value));
+          await expect(date).toHaveCSS("color", rgb(WORN_COLORS.fgDim.value));
           await expect(date).toHaveCSS("font-size", "10px");
           await expect(date).toHaveCSS("font-weight", "500");
           await expect(date).toHaveCSS("line-height", "12px");
@@ -253,7 +258,7 @@ for (const route of routes) {
           expect(names.find((n) => n.text === "Betis")).toMatchObject({
             galician: false,
             weight: "600",
-            color: rgb(COLORS.fg.value),
+            color: rgb(WORN_COLORS.fg.value),
           });
           expect(names.find((n) => n.text === "Celta")?.color).toBe(BRAND);
           // A galician in a postponed match.

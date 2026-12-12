@@ -86,12 +86,16 @@ export type MomentToken =
   | keyof typeof ELEVATION
   | keyof typeof MOMENT_EXTRA_CSS;
 
+const cssOf = <T extends Record<string, Color>>(
+  group: T,
+): Readonly<Record<keyof T, `--${string}`>> =>
+  Object.fromEntries(
+    Object.entries(group).map(([key, c]) => [key, c.css]),
+  ) as unknown as Record<keyof T, `--${string}`>;
+
 const MOMENT_CSS: Readonly<Record<MomentToken, `--${string}`>> = {
-  ...(Object.fromEntries(
-    Object.entries(COLORS).map(([key, c]) => [key, c.css]),
-  ) as Record<ColorToken, `--${string}`>),
-  veil: ELEVATION.veil.css,
-  dialogShadow: ELEVATION.dialogShadow.css,
+  ...cssOf(COLORS),
+  ...cssOf(ELEVATION),
   ...MOMENT_EXTRA_CSS,
 };
 

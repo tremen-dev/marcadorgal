@@ -33,10 +33,15 @@
   border: var(--hairline) solid var(--directo);
 }
 
+/* SPEC-115 CA-9 (ADR-045 §2): a solid surface over the field. */
 .competitionSection {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  padding: var(--space-8);
+  background-color: var(--bg-elev);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-sm);
 }
 
 .compHeader {

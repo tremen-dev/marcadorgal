@@ -1,9 +1,10 @@
 /* Footer (SPEC-058, CA-1, CA-2).
    Tokens from tokens.css only; never shorthand font. */
 
+/* SPEC-115 CA-9 (ADR-045 §2): a solid surface over the field. */
 .footer {
   border-top: var(--hairline) solid var(--line);
-  background: var(--bg);
+  background-color: var(--bg-elev);
   padding: var(--space-24) var(--space-16) var(--space-32);
   margin-top: auto;
   font-variant-numeric: tabular-nums;
@@ -253,4 +254,53 @@
   display: block;
   width: 20px;
   height: 20px;
+}
+
+/* SPEC-115 CA-6: Día / Noite / Automático. Only with JS: the inline script
+   of the layout sets data-tema on <html>. Each button a 44 × 44 px target
+   (ADR-005); the active one is told by weight, border and underline, never
+   by colour alone. */
+.theme {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+:global(html[data-tema]) .theme {
+  display: inline-flex;
+}
+
+.themeOption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-8);
+  border: var(--hairline) solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.themeOption:hover {
+  color: var(--fg);
+}
+
+.themeOption[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background-color: var(--bg-step);
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
 }

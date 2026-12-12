@@ -59,6 +59,7 @@ export function CompetitionSection({
     <section
       id={sectionId(competitionId)}
       className={styles.competition}
+      data-surface="block"
       aria-labelledby={headingId}
       data-testid="competition"
       data-competition={competitionId}

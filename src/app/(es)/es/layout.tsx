@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteAnalytics } from "@/analytics/SiteAnalytics";
 import { Footer } from "@/components/layout/Footer";
+import { MomentScript } from "@/components/layout/MomentScript";
 import "../../globals.css";
 import { siteMetadata, siteViewport } from "../../metadata";
 
@@ -9,7 +10,12 @@ export const viewport = siteViewport;
 
 export default function EsLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    // SPEC-115 CA-5: without JS the page wears noite; the inline script
+    // changes the attributes before the first paint, hence the warning off.
+    <html lang="es" data-momento="noite" suppressHydrationWarning>
+      <head>
+        <MomentScript />
+      </head>
       <body>
         {children}
         <Footer locale="es" />

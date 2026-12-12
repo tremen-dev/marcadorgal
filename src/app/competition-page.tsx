@@ -81,7 +81,7 @@ export async function CompetitionOverviewPage({
 
       <main className={styles.main}>
         {/* Standings preview */}
-        <section>
+        <section className={styles.block} data-surface="block">
           <div className={styles.sectionTitle}>
             <span>{t(locale, "competitions.standings")}</span>
             <a
@@ -101,7 +101,7 @@ export async function CompetitionOverviewPage({
         </section>
 
         {/* Calendar preview */}
-        <section>
+        <section className={styles.block} data-surface="block">
           <div className={styles.sectionTitle}>
             <span>{t(locale, "competitions.calendar")}</span>
             <a
@@ -150,7 +150,7 @@ export async function CompetitionStandingsPage({
       />
 
       <main className={styles.main}>
-        <section>
+        <section className={styles.block} data-surface="block">
           <h2 className={styles.sectionTitle}>
             {t(locale, "competitions.standings")} · {meta.officialName}
           </h2>
@@ -193,7 +193,7 @@ export async function CompetitionCalendarPage({
       />
 
       <main className={styles.main}>
-        <section>
+        <section className={styles.block} data-surface="block">
           <h2 className={styles.sectionTitle}>
             {t(locale, "competitions.calendar")} · {meta.officialName}
           </h2>

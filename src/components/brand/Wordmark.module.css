@@ -7,6 +7,7 @@
   height: 0.72em;
   margin-inline: 0.06em;
   border-radius: 0.095em;
-  background: var(--marca);
+  /* SPEC-115 CA-1 (ADR-045 §7): the flag's sky blue in every moment. */
+  background: var(--marca-bandera);
   vertical-align: baseline;
 }

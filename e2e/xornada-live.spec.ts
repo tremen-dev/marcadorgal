@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
+import { rgbOf, WORN_COLORS, wearMoment } from "./momento";
 
 // SPEC-024 with the switch off (CI): / and /es keep themselves up to date by
 // polling /api/board, simulated here with page.route; the browser clock is
@@ -337,6 +338,8 @@ for (const route of [
         { status: 200, etag: '"one"', matches: [...LIST, celta] },
         { status: 200, etag: '"two"', matches: [...LIST, celta, sunday] },
       ]);
+      // SPEC-115 CA-11: a fixed moment for the colour below.
+      await wearMoment(page);
       await page.clock.install({ time: NOW });
       await page.goto(`${route.path}#d=2026-10-10`);
       await started(page);
@@ -358,7 +361,7 @@ for (const route of [
       await expect(name).toHaveText("Celta");
       await expect(name).toHaveAttribute("data-galician", "true");
       await expect(name).toHaveCSS("font-weight", "600");
-      await expect(name).toHaveCSS("color", "rgb(0, 153, 204)");
+      await expect(name).toHaveCSS("color", rgbOf(WORN_COLORS.brand.value));
 
       await page.clock.runFor(POLL);
       await expect(page.getByTestId("match-row")).toHaveCount(LIST.length + 2);

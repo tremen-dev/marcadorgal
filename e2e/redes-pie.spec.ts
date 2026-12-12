@@ -1,9 +1,14 @@
 import { mkdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { COLORS } from "../src/design/tokens";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
 import { SOCIAL_PROFILES } from "../src/lib/social-profiles";
+import { WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-109: the links to marcador.gal's accounts in the footer. Plain links,
 // nothing of X or Instagram is loaded.
@@ -81,7 +86,7 @@ for (const { path, dict } of pages)
         const icon = await link.locator("svg").boundingBox();
         expect(icon?.width).toBe(20);
         expect(icon?.height).toBe(20);
-        await expect(link).toHaveCSS("color", rgb(COLORS.fgMuted.value));
+        await expect(link).toHaveCSS("color", rgb(WORN_COLORS.fgMuted.value));
       }
       // Right before gl·es.
       const order = await footer.evaluate((el) => {
@@ -102,7 +107,7 @@ for (const { path, dict } of pages)
         await expect(focused).toHaveCSS("outline-style", "solid");
         await expect(focused).toHaveCSS(
           "outline-color",
-          rgb(COLORS.brand.value),
+          rgb(WORN_COLORS.brand.value),
         );
       }
       if (path === "/" || path === "/es") {

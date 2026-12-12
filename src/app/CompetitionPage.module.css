@@ -3,7 +3,6 @@
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
-  background: var(--bg);
   display: flex;
   flex-direction: column;
 }
@@ -57,4 +56,13 @@
   background: var(--bg-elev);
   border-radius: var(--radius-sm);
   border: var(--hairline) dashed var(--line);
+}
+
+/* SPEC-115 CA-9 (ADR-045 §2): each section of a competition is a solid
+   surface over the field; its title never sits on the stripes. */
+.block {
+  padding: var(--space-12);
+  background-color: var(--bg-elev);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-sm);
 }

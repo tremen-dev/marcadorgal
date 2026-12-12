@@ -199,6 +199,13 @@ export const es: Dictionary = {
       x: "Síguenos en X",
       instagram: "Síguenos en Instagram",
     },
+    // SPEC-115 CA-6: the look of the page (ADR-045 §5), next to gl·es.
+    tema: {
+      label: "Apariencia",
+      dia: "Día",
+      noite: "Noche",
+      auto: "Automático",
+    },
   },
   legal: {
     backToHome: "Volver al marcador",
