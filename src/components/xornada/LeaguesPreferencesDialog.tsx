@@ -1,49 +1,30 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { type Locale, t } from "@/i18n";
 import {
-  ALL_COMPETITION_IDS,
-  applyVisibleCompetitionsToDom,
-  getStoredVisibleCompetitions,
+  hiddenCompetitionsStore,
+  hiddenForPreset,
   KNOWN_COMPETITIONS,
-  LEAGUES_PREFERENCE_EVENT,
+  lastVisibleCompetition,
   PRESET_IDS,
-  saveStoredVisibleCompetitions,
+  setHiddenCompetitions,
+  toggleHidden,
 } from "@/lib/league-preferences";
 import styles from "./Xornada.module.css";
 
 export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
-    () => new Set(ALL_COMPETITION_IDS),
+  // SPEC-116 CA-1: the switches follow the store, the one source (this tab,
+  // another tab, storage blocked); the server and hydration see none hidden.
+  const hidden = useSyncExternalStore(
+    hiddenCompetitionsStore.subscribe,
+    hiddenCompetitionsStore.getSnapshot,
+    hiddenCompetitionsStore.getServerSnapshot,
   );
+  // SPEC-116 CA-3: the last known league visible cannot be switched off.
+  const last = lastVisibleCompetition(hidden);
   const titleId = useId();
-
-  // Load from localStorage on mount and apply to DOM
-  useEffect(() => {
-    const stored = getStoredVisibleCompetitions();
-    if (stored && stored.length > 0) {
-      const set = new Set(stored);
-      setSelectedIds(set);
-      applyVisibleCompetitionsToDom(stored);
-    }
-  }, []);
-
-  // Sync external changes
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const customEvent = e as CustomEvent<readonly string[]>;
-      if (customEvent.detail && Array.isArray(customEvent.detail)) {
-        setSelectedIds(new Set(customEvent.detail));
-        applyVisibleCompetitionsToDom(customEvent.detail);
-      }
-    };
-    window.addEventListener(LEAGUES_PREFERENCE_EVENT, handler);
-    return () => {
-      window.removeEventListener(LEAGUES_PREFERENCE_EVENT, handler);
-    };
-  }, []);
 
   // Close on Escape key
   useEffect(() => {
@@ -55,23 +36,8 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const updateSelection = (nextIds: readonly string[]) => {
-    if (nextIds.length === 0) return;
-    setSelectedIds(new Set(nextIds));
-    saveStoredVisibleCompetitions(nextIds);
-    applyVisibleCompetitionsToDom(nextIds);
-  };
-
-  const toggle = (id: string) => {
-    if (selectedIds.has(id)) {
-      if (selectedIds.size <= 1) return; // Prevent 0 competitions
-      const next = [...selectedIds].filter((x) => x !== id);
-      updateSelection(next);
-    } else {
-      const next = [...selectedIds, id];
-      updateSelection(next);
-    }
-  };
+  const preset = (visible: readonly string[]) =>
+    setHiddenCompetitions(hiddenForPreset(visible));
 
   return (
     <>
@@ -133,7 +99,7 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 className={styles.presetButton}
-                onClick={() => updateSelection(PRESET_IDS.all)}
+                onClick={() => preset(PRESET_IDS.all)}
                 data-testid="preset-all"
               >
                 {t(locale, "competitions.presetAll")}
@@ -141,7 +107,7 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 className={styles.presetButton}
-                onClick={() => updateSelection(PRESET_IDS.women)}
+                onClick={() => preset(PRESET_IDS.women)}
                 data-testid="preset-women"
               >
                 {t(locale, "competitions.presetWomen")}
@@ -149,7 +115,7 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 className={styles.presetButton}
-                onClick={() => updateSelection(PRESET_IDS.modest)}
+                onClick={() => preset(PRESET_IDS.modest)}
                 data-testid="preset-modest"
               >
                 {t(locale, "competitions.presetModest")}
@@ -157,7 +123,7 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 className={styles.presetButton}
-                onClick={() => updateSelection(PRESET_IDS.pro)}
+                onClick={() => preset(PRESET_IDS.pro)}
                 data-testid="preset-pro"
               >
                 {t(locale, "competitions.presetPro")}
@@ -166,8 +132,8 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
 
             <ul className={styles.competitionsList}>
               {KNOWN_COMPETITIONS.map((comp) => {
-                const checked = selectedIds.has(comp.id);
-                const disabled = checked && selectedIds.size <= 1;
+                const checked = !hidden.includes(comp.id);
+                const disabled = comp.id === last;
                 return (
                   <li key={comp.id} className={styles.competitionItem}>
                     <label className={styles.switchLabel}>
@@ -186,7 +152,9 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
                         className={styles.switchInput}
                         checked={checked}
                         disabled={disabled}
-                        onChange={() => toggle(comp.id)}
+                        onChange={() =>
+                          setHiddenCompetitions(toggleHidden(hidden, comp.id))
+                        }
                         data-testid={`toggle-competition-${comp.id}`}
                       />
                     </label>
@@ -195,7 +163,7 @@ export function LeaguesPreferencesTrigger({ locale }: { locale: Locale }) {
               })}
             </ul>
 
-            {selectedIds.size <= 1 && (
+            {last !== null && (
               <p className={styles.dialogNotice}>
                 {t(locale, "competitions.atLeastOne")}
               </p>

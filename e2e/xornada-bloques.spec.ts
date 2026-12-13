@@ -2,8 +2,8 @@ import { mkdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
-import { LEAGUES_PREFERENCE_EVENT } from "../src/lib/league-preferences";
 import { DEMO_MATCHES } from "../src/xornada/demo";
+import { openFilters } from "./filters-panel";
 
 // SPEC-111 CA-7 (CA-4, CA-5): over the demo (Friday 2 to Monday 5 of
 // October 2026), Primera has its J8 and a match of its J12 on Saturday 3.
@@ -133,22 +133,15 @@ for (const route of routes) {
       const section = page.locator(`section[data-competition="${PRIMERA}"]`);
       const head = section.getByTestId("round-block-head");
       await expect(head).toBeVisible();
-      const leagues = (ids: string[]) =>
-        page.evaluate(
-          ([event, detail]) =>
-            window.dispatchEvent(new CustomEvent(event, { detail })),
-          [LEAGUES_PREFERENCE_EVENT, ids] as const,
-        );
-      await leagues(["segunda-division"]);
+      // SPEC-116 CA-1: the leagues change through the panel (the store), no
+      // longer through an event.
+      await openFilters(page);
+      await page.getByTestId("leagues-preferences-trigger").click();
+      const primera = page.getByTestId(`toggle-competition-${PRIMERA}`);
+      await primera.click();
       await expect(section).toBeHidden();
       await expect(head).toBeHidden();
-      await leagues([
-        "primera-division",
-        "segunda-division",
-        "primera-rfef-g1",
-        "segunda-rfef-g1",
-        "tercera-rfef-g1",
-      ]);
+      await primera.click();
       await expect(section).toBeVisible();
       await expect(head).toBeVisible();
     });
