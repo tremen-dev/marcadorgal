@@ -41,7 +41,10 @@ describe("SPEC-115 CA-5 layouts", () => {
     expect(source).toContain(
       `<html lang="${lang}" data-momento="noite" suppressHydrationWarning>`,
     );
-    expect(source).toMatch(/<head>\s*<MomentScript \/>\s*<\/head>\s*<body>/);
+    // SPEC-116 CA-4: the leagues script follows it in <head>.
+    expect(source).toMatch(
+      /<head>\s*<MomentScript \/>\s*<HiddenLeaguesScript \/>\s*<\/head>\s*<body>/,
+    );
   });
 
   it("MomentScript is a bare inline <script> with the moment's code", () => {

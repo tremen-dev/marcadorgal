@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteAnalytics } from "@/analytics/SiteAnalytics";
 import { Footer } from "@/components/layout/Footer";
+import { HiddenLeaguesScript } from "@/components/layout/HiddenLeaguesScript";
 import { MomentScript } from "@/components/layout/MomentScript";
 import "../../globals.css";
 import { siteMetadata, siteViewport } from "../../metadata";
@@ -15,6 +16,7 @@ export default function EsLayout({ children }: { children: ReactNode }) {
     <html lang="es" data-momento="noite" suppressHydrationWarning>
       <head>
         <MomentScript />
+        <HiddenLeaguesScript />
       </head>
       <body>
         {children}
