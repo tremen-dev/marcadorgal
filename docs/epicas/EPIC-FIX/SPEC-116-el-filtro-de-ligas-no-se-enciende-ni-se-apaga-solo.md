@@ -2,11 +2,12 @@
 id: SPEC-116
 tipo: spec
 epica: EPIC-FIX
-estado: aprobada
+estado: en-progreso
 aprobada-por: Alberto Fojo
 historial:
   - {estado: borrador, fecha: 2026-12-13, por: sdd-arquitecto}
   - {estado: aprobada, fecha: 2026-12-13, por: Alberto Fojo}
+  - {estado: en-progreso, fecha: 2026-12-13, por: sdd-implementador}
 ---
 # SPEC-116 — El filtro de ligas no se enciende ni se apaga solo
 
