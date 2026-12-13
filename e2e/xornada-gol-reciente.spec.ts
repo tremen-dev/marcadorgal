@@ -1,9 +1,14 @@
 import { mkdirSync } from "node:fs";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { boxPort } from "../playwright.config";
-import { COLORS } from "../src/design/tokens";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
+import { WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-041 CA-6 over the demonstration, rendered per request: Bilbao
 // Athletic (the longest name) scored 1 min ago at home in a live, Real
@@ -72,7 +77,7 @@ async function checkMarked(
     if (mark === "box")
       await expect(score).toHaveCSS(
         "background-color",
-        rgb(COLORS.bgStep.value),
+        rgb(WORN_COLORS.bgStep.value),
       );
   }
   // The words are in the accessibility tree, once per marked number.

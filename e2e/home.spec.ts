@@ -2,6 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
+import { rgbOf, WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-020 CA-6 and CA-7 without a database (CI: no DATABASE_URL_PUBLIC).
 // The xornada is said to be unavailable, never shown empty. What the waiting
@@ -107,8 +113,11 @@ for (const route of routes) {
       await page.setViewportSize({ width: 360, height: 640 });
       await page.goto(route.path);
       const body = page.locator("body");
-      await expect(body).toHaveCSS("background-color", "rgb(17, 17, 16)");
-      await expect(body).toHaveCSS("color", "rgb(245, 241, 234)");
+      await expect(body).toHaveCSS(
+        "background-color",
+        rgbOf(WORN_COLORS.bg.value),
+      );
+      await expect(body).toHaveCSS("color", rgbOf(WORN_COLORS.fg.value));
       await expect(body).toHaveCSS("font-family", /^Geist/);
       const overflow = await page.evaluate(
         () =>

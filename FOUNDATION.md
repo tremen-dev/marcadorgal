@@ -39,6 +39,9 @@
   para toda interfaz: densidad, dígitos tabulares, solo modo oscuro, semántica
   de color de estado, sin escudos de clubes. Las excepciones se listan en
   ADR-005.
+  *Enmendado el 2026-12-12 por decisión del titular (Alberto Fojo), ADR-045:
+  tres momentos (día, serán, noite) sobre fondo campo en lugar de solo modo
+  oscuro.*
 - **D-9** (2026-09-20): **Un fallo de transporte nunca se pinta como estado del
   partido.** Los tres relojes (dato, fuente, navegador) no se mezclan ni en la
   interfaz ni en el modelo.

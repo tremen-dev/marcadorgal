@@ -1,10 +1,15 @@
 import { mkdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { PROVISIONAL_DISPLAY } from "../src/app/config";
-import { COLORS } from "../src/design/tokens";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
 import { openFilters } from "./filters-panel";
+import { WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-034 CA-6 over the demonstration. SPEC-084 CA-3: the three modes by
 // ?provisional= (only in the demo). mark: the glyph * in each provisional
@@ -26,8 +31,8 @@ const rgb = (value: string): string => {
   );
   return `rgb(${r}, ${g}, ${b})`;
 };
-const AMBER = rgb(COLORS.amber.value);
-const MUTED = rgb(COLORS.fgMuted.value);
+const AMBER = rgb(WORN_COLORS.amber.value);
+const MUTED = rgb(WORN_COLORS.fgMuted.value);
 
 async function capture(page: Page, name: string) {
   if (!CAPTURES) return;

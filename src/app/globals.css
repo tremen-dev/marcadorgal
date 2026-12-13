@@ -57,6 +57,11 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
+/* SPEC-115 CA-5: light by day, dark at serán and noite (ADR-045 §3). */
+html[data-momento="dia"] {
+  color-scheme: light;
+}
+
 *,
 *::before,
 *::after {
@@ -78,6 +83,50 @@ body {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* SPEC-115 CA-8 (ADR-045 §1): the field, a layer fixed to the viewport
+   behind every surface. Only CSS: no url(), no request. From the desktop
+   breakpoint, 16 stripes, the halfway line, the centre circle and its spot in
+   --campo-cal, under --campo-luz; below it, 8 stripes and nothing else. No
+   transition: a change of moment is instant (CA-7). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--campo-franja-1);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--campo-franja-1) 0 12.5vw,
+    var(--campo-franja-2) 12.5vw 25vw
+  );
+}
+
+@media (min-width: 1024px) {
+  body::before {
+    background-image:
+      var(--campo-luz),
+      radial-gradient(circle at 50% 50vh, var(--campo-cal) 2px, transparent 2px),
+      radial-gradient(
+        circle at 50% 50vh,
+        transparent calc(24vmin - 1px),
+        var(--campo-cal) calc(24vmin - 1px) calc(24vmin + 1px),
+        transparent calc(24vmin + 1px)
+      ),
+      linear-gradient(
+        90deg,
+        transparent calc(50% - 1px),
+        var(--campo-cal) calc(50% - 1px) calc(50% + 1px),
+        transparent calc(50% + 1px)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        var(--campo-franja-1) 0 6.25vw,
+        var(--campo-franja-2) 6.25vw 12.5vw
+      );
+  }
 }
 
 a {

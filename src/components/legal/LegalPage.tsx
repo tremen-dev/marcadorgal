@@ -11,7 +11,7 @@ export function LegalPageView({ document, locale }: Props) {
   const homeHref = locale === "es" ? "/es" : "/";
 
   return (
-    <main className={styles.page} data-testid="legal-page">
+    <main className={styles.page} data-testid="legal-page" data-surface="block">
       <div className={styles.backRow}>
         <a
           href={homeHref}

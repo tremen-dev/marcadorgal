@@ -123,7 +123,7 @@ export const LEGAL_DOCS_GL: Record<
     title: "Política de cookies",
     description:
       "Compromiso de ausencia de cookies de rastrexo e uso exclusivo de almacenamento técnico local.",
-    lastUpdated: "10 de novembro de 2026",
+    lastUpdated: "12 de decembro de 2026",
     sections: [
       {
         title: "1. Sen cookies nin rastrexo",
@@ -145,6 +145,8 @@ export const LEGAL_DOCS_GL: Record<
         content: [
           "A aplicación emprega unicamente a memoria local do teu navegador (localStorage) para funcións estritamente técnicas e de personalización elixidas por ti:",
           "• Preferencia de ligas visibles (ocultar ou amosar determinadas competicións).",
+          // SPEC-115 CA-10 (ADR-045 §5).
+          "• Preferencia de aspecto (Día, Noite ou Automático, que segue a hora do teu navegador).",
           "• Preferencia de lingua (se seleccionaches galego ou castelán).",
           "Estes datos nunca saen do teu dispositivo nin se transmiten aos nosos servidores.",
         ],
@@ -235,7 +237,7 @@ export const LEGAL_DOCS_ES: Record<
     title: "Política de cookies",
     description:
       "Compromiso de ausencia de cookies de rastreo y uso exclusivo de almacenamiento técnico local.",
-    lastUpdated: "10 de noviembre de 2026",
+    lastUpdated: "12 de diciembre de 2026",
     sections: [
       {
         title: "1. Sin cookies ni rastreo",
@@ -257,6 +259,8 @@ export const LEGAL_DOCS_ES: Record<
         content: [
           "La aplicación emplea únicamente la memoria local de tu navegador (localStorage) para funciones estrictamente técnicas y de personalización elegidas por ti:",
           "• Preferencia de ligas visibles (ocultar o mostrar determinadas competiciones).",
+          // SPEC-115 CA-10 (ADR-045 §5).
+          "• Preferencia de aspecto (Día, Noche o Automático, que sigue la hora de tu navegador).",
           "• Preferencia de idioma (si has seleccionado gallego o castellano).",
           "Estos datos nunca salen de tu dispositivo ni se transmiten a nuestros servidores.",
         ],

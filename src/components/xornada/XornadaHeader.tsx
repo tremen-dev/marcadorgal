@@ -37,7 +37,11 @@ export function XornadaHeader({
   arrows,
 }: Props) {
   return (
-    <header className={styles.bar} data-strip={strip ? "true" : undefined}>
+    <header
+      className={styles.bar}
+      data-surface="header"
+      data-strip={strip ? "true" : undefined}
+    >
       {/* SPEC-081 (ADR-035): the motto beside the wordmark (desktop) or
           under it (mobile), outside the link, so the link's name stays
           xornada.home (WCAG 2.5.3). Always Galician, also in /es. Its box

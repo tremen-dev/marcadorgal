@@ -102,3 +102,21 @@ Lo que **no** se hereda está enumerado en `docs/adr/ADR-005-sistema-de-diseno-h
   global de `:focus-visible` en `--marca`. Nombre accesible por
   `aria-label` («Séguenos en X» / «Séguenos en Instagram»); se distinguen por
   la forma del glifo, nunca por color.
+- **2026-12-12 (SPEC-115, ADR-045).** Fondo «campo» y tres momentos del
+  día. `_tokens.css` gana tres bloques `[data-momento="dia"|"seran"|"noite"]`
+  (Néboa, serán, Atlántico) con el juego completo de colores de interfaz,
+  `--velo`, `--sombra-dialogo`, el campo (`--campo-franja-1`,
+  `--campo-franja-2`, `--campo-cal`, `--campo-luz`) y `--marca-bandera`
+  (`#0099CC` en los tres: pinta el bloque del wordmark); su `:root` no cambia.
+  Horario de «automático» por la hora del navegador: `dia` [08:00, 17:00),
+  `seran` [17:00, 19:00), `noite` el resto; con el sistema en oscuro nunca
+  `dia` (sus horas dan `noite`). Elección manual Día / Noite / Automático en
+  el pie, en `localStorage` (`marcador.tema`). Sin JS, `noite`. Campo desde
+  1024 px: 16 franjas verticales de 6,25vw, línea de medio campo de 2 px,
+  círculo central de radio 24vmin y trazo 2 px y punto de 4 px en
+  `--campo-cal`, más `--campo-luz` en serán y noite; por debajo, solo 8
+  franjas de 12,5vw. Fijo al viewport, solo CSS. Superficies sólidas en
+  `--bg-elev` (cabecera, barra de filtros, columnas de competición y pie):
+  ningún texto sobre el campo. De día, puntos de liga `primera-rfef-g1`
+  `#0EA573` y `segunda-rfef-g1` `#C98209`. Los artboards siguen dibujados
+  en oscuro: la referencia de los momentos es `_tokens.css`.

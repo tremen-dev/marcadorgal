@@ -1,7 +1,7 @@
 <!-- GENERADO por tremen-sdd (scripts/tablero.mjs). NO EDITAR A MANO. -->
 # Tablero
 
-Actualizado: 2026-12-06
+Actualizado: 2026-12-12
 
 ## EPIC-001 — cimientos (hecho)
 
@@ -162,6 +162,7 @@ Actualizado: 2026-12-06
 | SPEC-099 — fechas-y-resultados-pasados-de-2-fed-fem-g1-desde-la-rfef | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-108 — hora-por-confirmar-en-los-partidos-de-tercera-sin-hora-anunciada | aprobada | 2026-11-30 (Alberto Fojo) |
 | SPEC-109 — enlaces-a-las-redes-de-marcador-gal-en-el-pie | hecho | 2026-11-30 (sdd-verificador) |
+| SPEC-115 — fondo-campo-de-futbol-con-tres-momentos-del-dia | hecho | 2026-12-12 (sdd-verificador) |
 
 ## ADRs
 
@@ -209,10 +210,11 @@ Actualizado: 2026-12-06
 | ADR-042 | aprobada | el-calendario-de-tercera-toma-la-fecha-y-la-hora-anunciadas-por-explorer-antes-de-la-jornada | 2026-11-30 (Alberto Fojo) |
 | ADR-043 | aprobada | explorer-cierra-el-mismo-dia-los-finales-de-tercera-con-la-jornada-de-futgal | 2026-11-30 (Alberto Fojo) |
 | ADR-044 | aprobada | la-precision-del-kickoff-de-tercera-viaja-en-el-calendario-declarado-y-en-matches | 2026-11-30 (Alberto Fojo) |
+| ADR-045 | aprobada | fondo-campo-de-futbol-con-tres-momentos-del-dia-enmienda-d-8-adr-005-y-adr-029 | 2026-12-12 (Alberto Fojo) |
 
 ## Resumen
 
-- hecho: 97
+- hecho: 98
 - en-revision: 6
 - borrador: 1
 - aprobada: 1

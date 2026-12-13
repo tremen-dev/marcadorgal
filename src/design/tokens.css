@@ -71,3 +71,86 @@
   --input-font: 16px;
   --hairline: 1px;
 }
+[data-momento="dia"] {
+  --bg: #E9EFF2;
+  --bg-elev: #F8FAFB;
+  --bg-step: #DCE4E8;
+  --line: #CDD7DC;
+  --line-strong: #A9B8BF;
+  --fg: #0E1A22;
+  --fg-muted: #46565F;
+  --fg-dim: #5F6E77;
+  --marca: #006A8E;
+  --marca-deep: #00749B;
+  --marca-ink: #FFFFFF;
+  --directo: #B54500;
+  --amber: #7F5600;
+  --alerta: #B82B22;
+  --bg-subtle: #EEF3F5;
+  --bg-live: #FCEEE3;
+  --line-row: #DFE6EA;
+  --victoria: #1A7449;
+  --velo: rgba(14, 26, 34, 0.45);
+  --sombra-dialogo: 0 16px 40px rgba(14, 26, 34, 0.25);
+  --campo-franja-1: #E3EBE7;
+  --campo-franja-2: #D9E4DE;
+  --campo-cal: rgba(255, 255, 255, 0.75);
+  --campo-luz: none;
+  --marca-bandera: #0099CC;
+  --liga-primera-rfef-g1: #0EA573;
+  --liga-segunda-rfef-g1: #C98209;
+}
+[data-momento="seran"] {
+  --bg: #1B2532;
+  --bg-elev: #212D3B;
+  --bg-step: #2A3746;
+  --line: #334253;
+  --line-strong: #435467;
+  --fg: #F0F2F5;
+  --fg-muted: #AAB4C0;
+  --fg-dim: #8994A1;
+  --marca: #33B5E3;
+  --marca-deep: #4A9CC0;
+  --marca-ink: #00151F;
+  --directo: #FF7A1A;
+  --amber: #F0B135;
+  --alerta: #FF7268;
+  --bg-subtle: #1D2836;
+  --bg-live: #33291F;
+  --line-row: #283444;
+  --victoria: #4CC38A;
+  --velo: rgba(0, 0, 0, 0.75);
+  --sombra-dialogo: 0 16px 40px rgba(0, 0, 0, 0.85);
+  --campo-franja-1: #1E2A36;
+  --campo-franja-2: #212F3B;
+  --campo-cal: rgba(255, 255, 255, 0.07);
+  --campo-luz: radial-gradient(120% 60% at 50% -20%, rgba(150, 170, 220, 0.18), transparent 60%);
+  --marca-bandera: #0099CC;
+}
+[data-momento="noite"] {
+  --bg: #0D1B26;
+  --bg-elev: #13242F;
+  --bg-step: #1A2E3B;
+  --line: #223947;
+  --line-strong: #2F4A5B;
+  --fg: #EEF3F6;
+  --fg-muted: #9DB0BC;
+  --fg-dim: #7A8F9D;
+  --marca: #2BB0E0;
+  --marca-deep: #3E95BB;
+  --marca-ink: #00151F;
+  --directo: #FF7A1A;
+  --amber: #F0B135;
+  --alerta: #FF6E63;
+  --bg-subtle: #0F1E2A;
+  --bg-live: #2A2420;
+  --line-row: #182A36;
+  --victoria: #4CC38A;
+  --velo: rgba(0, 0, 0, 0.75);
+  --sombra-dialogo: 0 16px 40px rgba(0, 0, 0, 0.85);
+  --campo-franja-1: #0C1A24;
+  --campo-franja-2: #10212C;
+  --campo-cal: rgba(255, 255, 255, 0.06);
+  --campo-luz: radial-gradient(40% 45% at 8% -8%, rgba(210, 230, 245, 0.13), transparent 70%), radial-gradient(40% 45% at 92% -8%, rgba(210, 230, 245, 0.13), transparent 70%);
+  --marca-bandera: #0099CC;
+}

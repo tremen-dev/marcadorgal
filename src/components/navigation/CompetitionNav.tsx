@@ -35,7 +35,11 @@ export function CompetitionNav({
       : allCompetitions.filter((c) => c.category === selectedCategory);
 
   return (
-    <div className={styles.wrapper} data-testid="competition-nav">
+    <div
+      className={styles.wrapper}
+      data-testid="competition-nav"
+      data-surface="filters"
+    >
       {/* Category Filter Tabs */}
       <div
         className={styles.categoryBar}

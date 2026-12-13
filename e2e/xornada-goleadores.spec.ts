@@ -1,8 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { boxPort } from "../playwright.config";
-import { COLORS } from "../src/design/tokens";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
+import { WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-068: the scorers hung from their team in the row, over the
 // demonstration (CA-8), at 360 and 1440 px, in gl and es.
@@ -35,8 +40,8 @@ const rgb = (value: string): string => {
   );
   return `rgb(${r}, ${g}, ${b})`;
 };
-const FG = rgb(COLORS.fg.value);
-const FG_MUTED = rgb(COLORS.fgMuted.value);
+const FG = rgb(WORN_COLORS.fg.value);
+const FG_MUTED = rgb(WORN_COLORS.fgMuted.value);
 
 const row = (page: Page, id: string) =>
   page.locator(`[data-testid="match-row"][data-match-id="${id}"]`);

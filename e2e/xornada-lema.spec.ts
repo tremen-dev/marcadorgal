@@ -1,9 +1,15 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { boxPort } from "../playwright.config";
-import { COLORS, MEASURE } from "../src/design/tokens";
+import { MEASURE } from "../src/design/tokens";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
+import { WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-081 (ADR-035): the motto «todo o fútbol galego» in Caveat by the
 // wordmark: beside it on desktop (CA-3, CA-4), under it on mobile (CA-5),
@@ -126,7 +132,7 @@ test.describe("SPEC-081 CA-3 desktop: beside the wordmark, on its baseline", () 
           fontSize: "19px",
           family: "Caveat",
           weight: "400",
-          color: rgb(COLORS.fg.value),
+          color: rgb(WORN_COLORS.fg.value),
           opacity: "0.72",
         });
         const logoSize = await page

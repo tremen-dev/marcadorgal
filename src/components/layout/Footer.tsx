@@ -6,6 +6,7 @@ import { MailboxLink } from "../common/MailboxLink";
 import styles from "./Footer.module.css";
 import { LocaleSwitch } from "./LocaleSwitch";
 import { SocialLinks } from "./SocialLinks";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 type Props = {
   locale: Locale;
@@ -17,7 +18,11 @@ export function Footer({ locale }: Props) {
   const homeHref = locale === "es" ? "/es" : "/";
 
   return (
-    <footer className={styles.footer} data-testid="app-footer">
+    <footer
+      className={styles.footer}
+      data-testid="app-footer"
+      data-surface="footer"
+    >
       <div className={styles.inner}>
         {/* Top row: Brand + Version on left, Legal links + Mailbox on right */}
         <div className={styles.topRow}>
@@ -77,6 +82,8 @@ export function Footer({ locale }: Props) {
             <SocialLinks locale={locale} />
             {/* SPEC-082 CA-2: gl·es, here on every public page. */}
             <LocaleSwitch locale={locale} />
+            {/* SPEC-115 CA-6: Día / Noite / Automático, next to gl·es. */}
+            <ThemeSwitch locale={locale} />
           </div>
         </div>
 

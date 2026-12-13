@@ -203,6 +203,13 @@ export const gl = {
       x: "Séguenos en X",
       instagram: "Séguenos en Instagram",
     },
+    // SPEC-115 CA-6: the look of the page (ADR-045 §5), next to gl·es.
+    tema: {
+      label: "Aparencia",
+      dia: "Día",
+      noite: "Noite",
+      auto: "Automático",
+    },
   },
   legal: {
     backToHome: "Volver ao marcador",

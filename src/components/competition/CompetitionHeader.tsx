@@ -25,7 +25,11 @@ export function CompetitionHeader({ competition, locale, activeTab }: Props) {
       : t(locale, "competitions.men");
 
   return (
-    <header className={styles.header} data-testid="competition-header">
+    <header
+      className={styles.header}
+      data-testid="competition-header"
+      data-surface="header"
+    >
       <div className={styles.topRow}>
         <a href={homeUrl} className={styles.backLink}>
           ‹ {t(locale, "competitions.backToHome")}

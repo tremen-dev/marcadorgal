@@ -1,5 +1,6 @@
 import {
   COLORS,
+  DAY_LEAGUE_COLORS,
   ELEVATION,
   FAMILIES,
   FOCUS_RING_PX,
@@ -10,6 +11,8 @@ import {
   LIVE_DOT,
   LIVE_EDGE,
   MEASURE,
+  MOMENT_NAMES,
+  MOMENTS,
   RADIUS,
   SPACE,
   TOUCH_TARGET_PX,
@@ -54,6 +57,28 @@ export function renderTokensCss(): string {
   vars.push(["--input-font", `${INPUT_FONT_PX}px`]);
   vars.push(["--hairline", `${HAIRLINE_PX}px`]);
 
+  return `${GENERATED_HEADER}\n${block(":root", vars)}${MOMENT_NAMES.map(
+    (name) => block(momentSelector(name), momentVars(name)),
+  ).join("")}`;
+}
+
+// SPEC-115 CA-1: one block per moment, after :root; the inline script of
+// the layouts sets data-momento on <html> (ADR-045 §5).
+export const momentSelector = (name: string): string =>
+  `[data-momento="${name}"]`;
+
+function momentVars(name: (typeof MOMENT_NAMES)[number]): [string, string][] {
+  const vars: [string, string][] = Object.values(MOMENTS[name]).map((c) => [
+    c.css,
+    c.value,
+  ]);
+  if (name === "dia")
+    for (const color of Object.values(DAY_LEAGUE_COLORS))
+      vars.push([color.css, color.value]);
+  return vars;
+}
+
+function block(selector: string, vars: [string, string][]): string {
   const body = vars.map(([name, value]) => `  ${name}: ${value};`).join("\n");
-  return `${GENERATED_HEADER}\n:root {\n${body}\n}\n`;
+  return `${selector} {\n${body}\n}\n`;
 }

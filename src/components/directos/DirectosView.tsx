@@ -76,6 +76,7 @@ export function DirectosView({
         <section
           key={comp.competitionId}
           className={styles.competitionSection}
+          data-surface="block"
           data-competition={comp.competitionId}
           data-category={comp.category}
         >

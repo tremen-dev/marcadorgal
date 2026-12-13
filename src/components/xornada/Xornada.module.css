@@ -13,6 +13,8 @@
 .controls {
   display: flex;
   flex-direction: column;
+  /* SPEC-115 CA-9 (ADR-045 §2): a solid surface over the field. */
+  background-color: var(--bg-elev);
 }
 
 /* The strip scrolls inside itself; the page never scrolls sideways. */
@@ -190,6 +192,7 @@ a.weekArrow:focus-visible {
 .empty {
   margin: 0;
   padding: var(--space-16) 14px;
+  background-color: var(--bg-elev);
   font-family: var(--sans);
   font-weight: 500;
   font-size: 15px;
@@ -200,6 +203,7 @@ a.weekArrow:focus-visible {
 .bar {
   position: relative;
   height: var(--bar-mobile-header);
+  background-color: var(--bg-elev);
   display: flex;
   align-items: center;
   gap: var(--space-8);
@@ -413,6 +417,7 @@ a.weekArrow:focus-visible {
 .competition {
   margin: 0;
   scroll-margin-top: var(--space-16);
+  background-color: var(--bg-elev);
 }
 
 /* SPEC-023 CA-5: the header is the <summary> of its <details>. */
@@ -708,6 +713,7 @@ section.competition[data-user-hidden="true"] {
 .legend {
   margin: 0;
   padding: var(--space-16) 14px;
+  background-color: var(--bg-elev);
   font-family: var(--mono);
   font-weight: 600;
   font-size: 11px;
@@ -733,6 +739,7 @@ section.competition[data-user-hidden="true"] {
 .freshness {
   margin: 0;
   padding: var(--space-8) 14px;
+  background-color: var(--bg-elev);
   font-family: var(--mono);
   font-weight: 500;
   font-size: 11px;
@@ -930,6 +937,7 @@ section.competition[data-user-hidden="true"] {
 .unavailable {
   margin: 0;
   padding: var(--space-16) 14px;
+  background-color: var(--bg-elev);
   font-family: var(--sans);
   font-weight: 500;
   font-size: 15px;
@@ -1015,7 +1023,7 @@ section.competition[data-user-hidden="true"] {
     align-items: center;
     gap: var(--space-16);
     padding: 0 20px;
-    background: var(--bg-subtle);
+    background-color: var(--bg-elev);
     border-bottom: var(--hairline) solid var(--line);
   }
 
@@ -1091,15 +1099,17 @@ section.competition[data-user-hidden="true"] {
     border: var(--hairline) solid var(--line);
   }
 
-  .freshness {
-    padding: var(--space-8) 0;
-  }
-
+  /* SPEC-115 CA-9: on the field, each sentence is a card of its own. */
+  .freshness,
   .empty,
   .legend,
   .unavailable {
-    padding-left: 0;
-    padding-right: 0;
+    width: fit-content;
+    max-width: 100%;
+    margin: var(--space-8) 0;
+    padding: var(--space-8) var(--space-12);
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius-sm);
   }
 
   /* The column's border is the header's top edge. SPEC-045 CA-3: the name

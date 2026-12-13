@@ -34,6 +34,7 @@ divergencias con el dominio que hay que resolver antes de codificarlo.
 - Dígitos tabulares en todo número. Sin escudos. Solo modo oscuro. Geist
   autoalojada. Objetivo táctil 44 px, foco visible, campos ≥ 16 px.
   _Familias ampliadas por ADR-035: Caveat autoalojada como tercera familia (`--hand`), solo para el lema de marca. El resto de este ADR sigue vigente._
+  _«Solo modo oscuro» enmendado por ADR-045: tres momentos (día, serán, noite) sobre fondo campo. El resto de este ADR sigue vigente._
 
 ### Excepciones (lo que no se hereda)
 1. Literales de estado: se usan los de `dominio.md` (Programado · En xogo ·
@@ -58,7 +59,7 @@ concretas (fila 52 px, cabecera 52 px, tira de días 40 px).
 
 ### Negativas / follow-ups
 El sistema no tiene breakpoints: los define la spec de la pantalla entre 360 y
-1440 px. Modo claro no existe y no se añade en v1.
+1440 px. Modo claro no existe y no se añade en v1. _(Enmendado por ADR-045: existe el momento `dia`.)_
 
 ## Alternativas consideradas
 

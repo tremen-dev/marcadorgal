@@ -1,9 +1,14 @@
 import { mkdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { explorerAppPort } from "../playwright.config";
-import { COLORS } from "../src/design/tokens";
 import { es } from "../src/i18n/es";
 import { gl } from "../src/i18n/gl";
+import { WORN_COLORS, wearMoment } from "./momento";
+
+// SPEC-115 CA-11: a fixed moment, whatever the hour of the run.
+test.beforeEach(async ({ context }) => {
+  await wearMoment(context);
+});
 
 // SPEC-065 (ADR-029): the sky blue brand on screen, the drawn block of the
 // wordmark and the victory green of the form guide.
@@ -17,9 +22,9 @@ const rgb = (value: string): string => {
   );
   return `rgb(${r}, ${g}, ${b})`;
 };
-const BRAND = rgb(COLORS.brand.value);
-const BRAND_DEEP = rgb(COLORS.brandDeep.value);
-const BRAND_INK = rgb(COLORS.brandInk.value);
+const BRAND = rgb(WORN_COLORS.brand.value);
+const BRAND_DEEP = rgb(WORN_COLORS.brandDeep.value);
+const BRAND_INK = rgb(WORN_COLORS.brandInk.value);
 
 async function capture(page: Page, name: string) {
   if (!CAPTURES) return;
@@ -147,14 +152,14 @@ test.describe("SPEC-065 CA-6 the screen in sky blue", () => {
         // Live stays in ember.
         const live = page.locator('[data-status="live"]').first();
         await expect(live).toBeVisible();
-        const ember = rgb(COLORS.ember.value);
+        const ember = rgb(WORN_COLORS.ember.value);
         const liveColors = await live.evaluate((row) =>
           [...row.querySelectorAll("*")].map(
             (el) => getComputedStyle(el).color,
           ),
         );
         expect(liveColors).toContain(ember);
-        expect(liveColors).not.toContain("rgb(0, 153, 204)");
+        expect(liveColors).not.toContain(BRAND);
         await capture(page, `ca6-${path.replaceAll("/", "_")}-${width}`);
       });
 
@@ -210,21 +215,21 @@ test.describe("SPEC-065 CA-7 victory in the form guide", () => {
           (x) => x.letter === "W" || x.letter === "V",
         ))
           expect(c).toMatchObject({
-            background: "rgb(76, 195, 138)",
-            color: "rgb(17, 17, 16)",
+            background: rgb(WORN_COLORS.victory.value),
+            color: rgb(WORN_COLORS.bg.value),
           });
         // Draw and loss keep their colours (the form guide's spec).
         for (const c of cells.filter(
           (x) => x.letter === "D" || x.letter === "E",
         ))
           expect(c).toMatchObject({
-            background: rgb(COLORS.amber.value),
-            color: rgb(COLORS.bg.value),
+            background: rgb(WORN_COLORS.amber.value),
+            color: rgb(WORN_COLORS.bg.value),
           });
         for (const c of cells.filter((x) => x.letter === "L"))
           expect(c).toMatchObject({
-            background: rgb(COLORS.fgDim.value),
-            color: rgb(COLORS.fg.value),
+            background: rgb(WORN_COLORS.fgDim.value),
+            color: rgb(WORN_COLORS.fg.value),
           });
         await capture(page, `ca7${prefix.replace("/", "_")}-${width}`);
       });
