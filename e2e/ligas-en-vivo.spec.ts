@@ -127,6 +127,8 @@ async function coldCounts(
 }
 
 const WITHOUT_LIGA_F = ["primera-division", "segunda-division"];
+// SPEC-116 CA-8: the leagues hidden live on <html>, no longer on the section.
+const LIGA_F_HIDDEN = /(^| )liga-f( |$)/;
 
 for (const route of [
   { path: "/", lang: "gl", dict: gl },
@@ -145,7 +147,10 @@ for (const route of [
       await expect(page.getByTestId("match-row")).toHaveCount(MEN.length + 1);
       const ligaF = section(page, "liga-f");
       await expect(ligaF).toHaveCount(1);
-      await expect(ligaF).toHaveAttribute("data-user-hidden", "true");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-hidden-competitions",
+        LIGA_F_HIDDEN,
+      );
       expect(await ligaF.evaluate((s) => s.checkVisibility())).toBe(false);
       expect(await visibleLeagues(page)).toEqual(WITHOUT_LIGA_F);
       await expect(page.getByTestId("xornada-empty")).toBeHidden();
@@ -154,7 +159,10 @@ for (const route of [
       await page.unroute("**/api/board");
       await routeBoard(page, [[...MEN, match("f1", "liga-f", 2)]]);
       await page.clock.runFor(POLL);
-      await expect(ligaF).toHaveAttribute("data-user-hidden", "true");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-hidden-competitions",
+        LIGA_F_HIDDEN,
+      );
       expect(await ligaF.evaluate((s) => s.checkVisibility())).toBe(false);
       expect(await visibleLeagues(page)).toEqual(WITHOUT_LIGA_F);
 
@@ -181,8 +189,9 @@ for (const route of [
       await expect(section(page, "liga-f")).toHaveCount(1);
       await expect(empty).toBeHidden();
       expect(await visibleLeagues(page)).toEqual(["liga-f"]);
-      await expect(section(page, "liga-f")).not.toHaveAttribute(
-        "data-user-hidden",
+      await expect(page.locator("html")).not.toHaveAttribute(
+        "data-hidden-competitions",
+        LIGA_F_HIDDEN,
       );
       expect(await counts(page)).toEqual(
         await coldCounts(page, route.path, ["liga-f"], [...MEN, LIGA_F]),
@@ -205,6 +214,47 @@ for (const route of [
       expect(await visibleLeagues(page)).toEqual([]);
       expect(await counts(page)).toEqual(
         await coldCounts(page, route.path, ["liga-f"], MEN),
+      );
+    });
+
+    // SPEC-116 CA-5: born hidden. A MutationObserver reads its visibility in
+    // the very callback of the insertion, before any effect or repaint.
+    test("SPEC-116 CA-5 the league entering live is hidden when it is inserted", async ({
+      page,
+    }) => {
+      await open(page, route.path, WITHOUT_LIGA_F, [MEN, [...MEN, LIGA_F]]);
+      await expect(section(page, "liga-f")).toHaveCount(0);
+      await page.evaluate(() => {
+        const w = window as unknown as { __born: boolean[] };
+        w.__born = [];
+        new MutationObserver((records) => {
+          for (const record of records)
+            for (const node of record.addedNodes) {
+              if (!(node instanceof HTMLElement)) continue;
+              const found = node.matches('section[data-competition="liga-f"]')
+                ? [node]
+                : [
+                    ...node.querySelectorAll<HTMLElement>(
+                      'section[data-competition="liga-f"]',
+                    ),
+                  ];
+              for (const s of found) w.__born.push(s.checkVisibility());
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+      });
+
+      await page.clock.runFor(POLL);
+      await expect(section(page, "liga-f")).toHaveCount(1);
+      const born = await page.evaluate(
+        () => (window as unknown as { __born: boolean[] }).__born,
+      );
+      expect(born.length).toBeGreaterThan(0);
+      expect(born.every((visible) => visible === false)).toBe(true);
+      expect(await visibleLeagues(page)).toEqual(WITHOUT_LIGA_F);
+      await expect(page.getByTestId("xornada-empty")).toBeHidden();
+      // Counts as SPEC-096 CA-3: those of a cold load of the same board.
+      expect(await counts(page)).toEqual(
+        await coldCounts(page, route.path, WITHOUT_LIGA_F, [...MEN, LIGA_F]),
       );
     });
   });
