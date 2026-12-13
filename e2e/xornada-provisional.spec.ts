@@ -226,6 +226,8 @@ for (const route of routes) {
             javaScriptEnabled,
             viewport: { width, height: 900 },
           });
+          // Its own context skips the beforeEach: wear the moment here too.
+          await wearMoment(context);
           const page = await context.newPage();
           try {
             await page.goto(label);
