@@ -110,7 +110,9 @@ for (const route of routes) {
         ].every((link) => link.sheet !== null),
       );
       expect(await page.getByTestId("filters-badge").count()).toBe(0);
-      expect(await section(page, HIDDEN).evaluate((s) => s.checkVisibility())).toBe(false);
+      expect(
+        await section(page, HIDDEN).evaluate((s) => s.checkVisibility()),
+      ).toBe(false);
       expect(await visibleLeagues(page)).toEqual(
         DEMO_LEAGUES.filter((id) => id !== HIDDEN),
       );
@@ -149,16 +151,23 @@ for (const route of routes) {
       const ligaF = page.getByTestId("toggle-competition-liga-f");
       await expect(ligaF).toBeChecked();
       await expect(ligaF).toBeDisabled();
-      await expect(page.getByTestId("leagues-preferences-dialog")).toContainText(
-        route.dict.competitions.atLeastOne,
-      );
+      await expect(
+        page.getByTestId("leagues-preferences-dialog"),
+      ).toContainText(route.dict.competitions.atLeastOne);
       for (const id of DEMO_LEAGUES) {
-        await expect(page.getByTestId(`toggle-competition-${id}`)).not.toBeChecked();
-        await expect(page.getByTestId(`toggle-competition-${id}`)).toBeEnabled();
+        await expect(
+          page.getByTestId(`toggle-competition-${id}`),
+        ).not.toBeChecked();
+        await expect(
+          page.getByTestId(`toggle-competition-${id}`),
+        ).toBeEnabled();
       }
       // Migrated: v2 written, v1 gone.
       expect(
-        await page.evaluate((k) => localStorage.getItem(k), LEAGUES_PREFERENCES_KEY),
+        await page.evaluate(
+          (k) => localStorage.getItem(k),
+          LEAGUES_PREFERENCES_KEY,
+        ),
       ).toBeNull();
       expect(JSON.parse((await stored(page)) ?? "[]")).not.toContain("liga-f");
     });
@@ -228,9 +237,11 @@ test.describe("SPEC-116 CA-6 two tabs", () => {
         timeout: 2_000,
       })
       .toBe(false);
-    await expect(b.getByTestId(`toggle-competition-${HIDDEN}`)).not.toBeChecked({
-      timeout: 2_000,
-    });
+    await expect(b.getByTestId(`toggle-competition-${HIDDEN}`)).not.toBeChecked(
+      {
+        timeout: 2_000,
+      },
+    );
     await expect(b.getByTestId("filters-toggle")).toHaveAttribute(
       "aria-label",
       gl.xornada.filtersActive.one.replace("{n}", "1"),
@@ -243,8 +254,12 @@ test.describe("SPEC-116 CA-6 two tabs", () => {
       await expect
         .poll(() => visibleLeagues(p), { timeout: 2_000 })
         .toEqual(DEMO_LEAGUES.filter((id) => id !== HIDDEN && id !== OTHER));
-      await expect(p.getByTestId(`toggle-competition-${HIDDEN}`)).not.toBeChecked();
-      await expect(p.getByTestId(`toggle-competition-${OTHER}`)).not.toBeChecked();
+      await expect(
+        p.getByTestId(`toggle-competition-${HIDDEN}`),
+      ).not.toBeChecked();
+      await expect(
+        p.getByTestId(`toggle-competition-${OTHER}`),
+      ).not.toBeChecked();
     }
     expect(JSON.parse((await stored(a)) ?? "null")).toEqual([HIDDEN, OTHER]);
 

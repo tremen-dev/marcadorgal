@@ -70,7 +70,9 @@ function apply(
   )) {
     // SPEC-116 CA-1: the leagues come from the store (the CSS rule of CA-4
     // hides them already; `hidden` keeps counts and the empty state right).
-    const userHidden = hiddenLeagues.includes(section.dataset.competition ?? "");
+    const userHidden = hiddenLeagues.includes(
+      section.dataset.competition ?? "",
+    );
     const anyMatch = [...section.querySelectorAll<HTMLElement>(ROWS)].some(
       (row) => !row.hidden,
     );

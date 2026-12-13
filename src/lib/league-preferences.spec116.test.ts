@@ -24,11 +24,7 @@ const MEN = [
   "segunda-rfef-g1",
   "tercera-rfef-g1",
 ];
-const WOMEN = [
-  "liga-f",
-  "primera-federacion-fem",
-  "segunda-federacion-fem-g1",
-];
+const WOMEN = ["liga-f", "primera-federacion-fem", "segunda-federacion-fem-g1"];
 const json = (value: unknown) => JSON.stringify(value);
 
 // SPEC-116 CA-2: v2 (the hidden list) rules; without it, v1 (the visible
@@ -342,23 +338,23 @@ describe("SPEC-116 CA-7 storage blocked or full", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([
-    "setItem-throws",
-    "access-throws",
-  ] as const)("with %s the change holds in memory", async (mode) => {
-    const b = browser({}, mode);
-    const { hiddenCompetitionsStore: store, setHiddenCompetitions } =
-      await freshStore();
-    const listener = vi.fn();
-    store.subscribe(listener);
-    expect(() => setHiddenCompetitions(["liga-f"])).not.toThrow();
-    expect(listener).toHaveBeenCalledTimes(1);
-    expect(store.getSnapshot()).toEqual(["liga-f"]);
-    expect(b.html["data-hidden-competitions"]).toBe("liga-f");
-    setHiddenCompetitions([]);
-    expect(listener).toHaveBeenCalledTimes(2);
-    expect(b.html).not.toHaveProperty("data-hidden-competitions");
-  });
+  it.each(["setItem-throws", "access-throws"] as const)(
+    "with %s the change holds in memory",
+    async (mode) => {
+      const b = browser({}, mode);
+      const { hiddenCompetitionsStore: store, setHiddenCompetitions } =
+        await freshStore();
+      const listener = vi.fn();
+      store.subscribe(listener);
+      expect(() => setHiddenCompetitions(["liga-f"])).not.toThrow();
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(store.getSnapshot()).toEqual(["liga-f"]);
+      expect(b.html["data-hidden-competitions"]).toBe("liga-f");
+      setHiddenCompetitions([]);
+      expect(listener).toHaveBeenCalledTimes(2);
+      expect(b.html).not.toHaveProperty("data-hidden-competitions");
+    },
+  );
 });
 
 // SPEC-116 CA-3: the panel's decisions, pure. Unknown ids never count.
@@ -367,9 +363,7 @@ describe("SPEC-116 CA-3 at least one real league", () => {
 
   it("names the only known league left visible", () => {
     expect(lastVisibleCompetition(allBut("liga-f"))).toBe("liga-f");
-    expect(lastVisibleCompetition([...allBut("liga-f"), "foo"])).toBe(
-      "liga-f",
-    );
+    expect(lastVisibleCompetition([...allBut("liga-f"), "foo"])).toBe("liga-f");
     expect(lastVisibleCompetition([])).toBeNull();
     expect(lastVisibleCompetition(["liga-f"])).toBeNull();
   });
@@ -389,9 +383,7 @@ describe("SPEC-116 CA-3 at least one real league", () => {
     expect(toggleHidden(["liga-f", "segunda-division"], "liga-f")).toEqual([
       "segunda-division",
     ]);
-    expect(toggleHidden(allBut("liga-f"), "liga-f")).toEqual(
-      allBut("liga-f"),
-    );
+    expect(toggleHidden(allBut("liga-f"), "liga-f")).toEqual(allBut("liga-f"));
   });
 
   it("a preset hides every known league out of it", () => {
@@ -430,7 +422,9 @@ describe("SPEC-116 CA-1 one source (source)", () => {
     expect(src).toContain("hiddenCompetitionsStore");
     for (const [, init] of src.matchAll(/useState(?:<[^>]*>)?\(([^)]*)\)/g))
       expect(init, f).not.toMatch(/Set|\[|ids|hidden|visible|selected/i);
-    expect(src).not.toMatch(/useState<(?:ReadonlySet|readonly string|string\[)/);
+    expect(src).not.toMatch(
+      /useState<(?:ReadonlySet|readonly string|string\[)/,
+    );
   });
 
   it("data-user-hidden, the reapply and the old event are gone from src", () => {
@@ -494,7 +488,9 @@ describe("SPEC-116 CA-4 inline script", () => {
     "with storage %s it marks nothing and does not throw",
     (storage) => {
       expect(() => runScript({ v2: "[]", v1: null }, storage)).not.toThrow();
-      expect(runScript({ v2: json(["liga-f"]), v1: null }, storage).html.size).toBe(0);
+      expect(
+        runScript({ v2: json(["liga-f"]), v1: null }, storage).html.size,
+      ).toBe(0);
     },
   );
 
@@ -511,20 +507,23 @@ describe("SPEC-116 CA-4 inline script", () => {
     );
   });
 
-  it.each([
-    "src/app/(gl)/layout.tsx",
-    "src/app/(es)/es/layout.tsx",
-  ])("%s renders it in <head>, after MomentScript", (file) => {
-    const source = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-    expect(source).toMatch(
-      /<head>\s*<MomentScript \/>\s*<HiddenLeaguesScript \/>\s*<\/head>/,
-    );
-  });
+  it.each(["src/app/(gl)/layout.tsx", "src/app/(es)/es/layout.tsx"])(
+    "%s renders it in <head>, after MomentScript",
+    (file) => {
+      const source = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+      expect(source).toMatch(
+        /<head>\s*<MomentScript \/>\s*<HiddenLeaguesScript \/>\s*<\/head>/,
+      );
+    },
+  );
 });
 
 // SPEC-116 CA-4: a static rule per known league, under [data-xornada].
 describe("SPEC-116 CA-4 CSS rules", () => {
-  const css = readFileSync("src/app/globals.css", "utf8").replace(/\r\n/g, "\n");
+  const css = readFileSync("src/app/globals.css", "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
 
   it.each(K)("%s has its rule", (id) => {
     const rule = new RegExp(
