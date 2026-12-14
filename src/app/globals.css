@@ -143,3 +143,55 @@ a:hover {
   outline: 2px solid var(--marca);
   outline-offset: 3px;
 }
+
+/* SPEC-116 CA-4: a league hidden in «Ligas» is hidden from the first paint.
+ * The inline script in <head> (HiddenLeaguesScript) and the store mark <html>;
+ * one static rule per known league (KNOWN_COMPETITIONS) hides its section,
+ * also one mounted live (CA-5). Without JS nothing is marked: all shown. */
+html[data-hidden-competitions~="liga-f"]
+  [data-xornada]
+  section[data-competition="liga-f"] {
+  display: none;
+}
+
+html[data-hidden-competitions~="primera-federacion-fem"]
+  [data-xornada]
+  section[data-competition="primera-federacion-fem"] {
+  display: none;
+}
+
+html[data-hidden-competitions~="segunda-federacion-fem-g1"]
+  [data-xornada]
+  section[data-competition="segunda-federacion-fem-g1"] {
+  display: none;
+}
+
+html[data-hidden-competitions~="primera-division"]
+  [data-xornada]
+  section[data-competition="primera-division"] {
+  display: none;
+}
+
+html[data-hidden-competitions~="segunda-division"]
+  [data-xornada]
+  section[data-competition="segunda-division"] {
+  display: none;
+}
+
+html[data-hidden-competitions~="primera-rfef-g1"]
+  [data-xornada]
+  section[data-competition="primera-rfef-g1"] {
+  display: none;
+}
+
+html[data-hidden-competitions~="segunda-rfef-g1"]
+  [data-xornada]
+  section[data-competition="segunda-rfef-g1"] {
+  display: none;
+}
+
+html[data-hidden-competitions~="tercera-rfef-g1"]
+  [data-xornada]
+  section[data-competition="tercera-rfef-g1"] {
+  display: none;
+}

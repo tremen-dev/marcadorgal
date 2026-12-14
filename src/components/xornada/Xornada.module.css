@@ -498,10 +498,6 @@ a.weekArrow:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-section.competition[data-user-hidden="true"] {
-  display: none;
-}
-
 /* ▾ open, ▸ folded: decoration only, the state is the <details> itself. */
 .arrow {
   flex: none;

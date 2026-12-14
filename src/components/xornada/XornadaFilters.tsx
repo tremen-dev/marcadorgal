@@ -1,11 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-  applyVisibleCompetitionsToDom,
-  LEAGUES_PREFERENCE_EVENT,
-  reapplyStoredVisibleCompetitions,
-} from "@/lib/league-preferences";
+import { hiddenCompetitionsStore } from "@/lib/league-preferences";
 import {
   competitionCounts,
   countFilters,
@@ -49,7 +45,11 @@ function setCurrent(link: HTMLElement, current: boolean): void {
   else link.removeAttribute("aria-current");
 }
 
-function apply(root: HTMLElement, state: XornadaState): void {
+function apply(
+  root: HTMLElement,
+  state: XornadaState,
+  hiddenLeagues: readonly string[],
+): void {
   const rows = [...root.querySelectorAll<HTMLElement>(ROWS)].map((el) => ({
     el,
     status: el.dataset.status ?? "",
@@ -68,7 +68,11 @@ function apply(root: HTMLElement, state: XornadaState): void {
   for (const section of root.querySelectorAll<HTMLElement>(
     "section[data-competition]",
   )) {
-    const userHidden = section.getAttribute("data-user-hidden") === "true";
+    // SPEC-116 CA-1: the leagues come from the store (the CSS rule of CA-4
+    // hides them already; `hidden` keeps counts and the empty state right).
+    const userHidden = hiddenLeagues.includes(
+      section.dataset.competition ?? "",
+    );
     const anyMatch = [...section.querySelectorAll<HTMLElement>(ROWS)].some(
       (row) => !row.hidden,
     );
@@ -174,26 +178,16 @@ export function XornadaFilters() {
     let state: XornadaState = EMPTY_STATE;
     const set = (next: XornadaState) => {
       state = next;
-      // SPEC-096 CA-1 (H-1): the stored leagues go on the sections first, on
-      // every repaint too, so a section mounted live is marked before rows,
-      // sections, counts and the empty state are decided.
-      reapplyStoredVisibleCompetitions(root);
-      apply(root, state);
+      // SPEC-116 CA-1 (replaces SPEC-096 CA-1): the leagues are read from
+      // the store on every repaint, before rows, sections, counts and the
+      // empty state are decided.
+      apply(root, state, hiddenCompetitionsStore.getSnapshot());
       // SPEC-082 CA-5: the filters button counts the status pill.
       document.dispatchEvent(
         new CustomEvent(FILTER_STATE_EVENT, { detail: state }),
       );
     };
     const fromHash = () => set(parseFragment(window.location.hash, days()));
-    // SPEC-083 CA-4: the leagues are on the sections before the empty state
-    // is decided, whichever component's effect runs first: on load and on
-    // every repaint (the stored preference, in `set`) and on every change
-    // (the event's list).
-    const onLeagues = (event: Event) => {
-      const ids = (event as CustomEvent<readonly string[]>).detail;
-      if (Array.isArray(ids)) applyVisibleCompetitionsToDom(ids, root);
-      fromHash();
-    };
     const onClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -226,13 +220,15 @@ export function XornadaFilters() {
     root.addEventListener("click", onClick);
     window.addEventListener("hashchange", fromHash);
     document.addEventListener(REPAINT_EVENT, fromHash);
-    window.addEventListener(LEAGUES_PREFERENCE_EVENT, onLeagues);
+    // SPEC-083 CA-4, SPEC-116 CA-6/CA-7: every change of the leagues (this
+    // tab, another tab, storage blocked) decides the screen again.
+    const offLeagues = hiddenCompetitionsStore.subscribe(fromHash);
     fromHash();
     return () => {
       root.removeEventListener("click", onClick);
       window.removeEventListener("hashchange", fromHash);
       document.removeEventListener(REPAINT_EVENT, fromHash);
-      window.removeEventListener(LEAGUES_PREFERENCE_EVENT, onLeagues);
+      offLeagues();
     };
   }, []);
   return null;

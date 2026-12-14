@@ -2,11 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { type Locale, t } from "@/i18n";
-import {
-  ALL_COMPETITION_IDS,
-  getStoredVisibleCompetitions,
-  LEAGUES_PREFERENCE_EVENT,
-} from "@/lib/league-preferences";
+import { hiddenCompetitionsStore } from "@/lib/league-preferences";
 import {
   activeFilterCount,
   parseFragment,
@@ -22,11 +18,6 @@ import {
   subscribeFiltersOpen,
 } from "./filters-panel";
 import styles from "./Xornada.module.css";
-
-const hiddenOf = (visible: readonly string[] | null): string[] =>
-  visible === null
-    ? []
-    : ALL_COMPETITION_IDS.filter((id) => !visible.includes(id));
 
 function nameOf(locale: Locale, n: number): string {
   if (n === 0) return t(locale, "xornada.filters");
@@ -47,28 +38,27 @@ export function FiltersToggle({ locale }: { locale: Locale }) {
     filtersOpenOnServer,
   );
   const [filter, setFilter] = useState<XornadaState["filter"]>(null);
-  const [hidden, setHidden] = useState<readonly string[]>([]);
+  // SPEC-116 CA-1: the leagues count from the store (SPEC-082 CA-5); the
+  // badge comes on hydration, as before.
+  const hidden = useSyncExternalStore(
+    hiddenCompetitionsStore.subscribe,
+    hiddenCompetitionsStore.getSnapshot,
+    hiddenCompetitionsStore.getServerSnapshot,
+  );
 
   useEffect(() => {
     setFilter(parseFragment(window.location.hash, []).filter);
-    setHidden(hiddenOf(getStoredVisibleCompetitions()));
     const onState = (event: Event) => {
       const state = (event as CustomEvent<XornadaState>).detail;
       if (state) setFilter(state.filter);
     };
     const onHash = () =>
       setFilter(parseFragment(window.location.hash, []).filter);
-    const onLeagues = (event: Event) => {
-      const ids = (event as CustomEvent<readonly string[]>).detail;
-      setHidden(hiddenOf(Array.isArray(ids) ? ids : null));
-    };
     document.addEventListener(FILTER_STATE_EVENT, onState);
     window.addEventListener("hashchange", onHash);
-    window.addEventListener(LEAGUES_PREFERENCE_EVENT, onLeagues);
     return () => {
       document.removeEventListener(FILTER_STATE_EVENT, onState);
       window.removeEventListener("hashchange", onHash);
-      window.removeEventListener(LEAGUES_PREFERENCE_EVENT, onLeagues);
     };
   }, []);
 
