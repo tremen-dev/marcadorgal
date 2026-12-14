@@ -24,11 +24,13 @@ epica: EPIC-FIX
 | CA-7 | `src/lib/league-preferences.ts` (`writeStorage` con try, cambio en memoria, `<html>` y aviso a suscriptores) | `src/lib/league-preferences.spec116.test.ts` › «SPEC-116 CA-7 storage blocked or full» (setItem lanza / acceso lanza); e2e `e2e/ligas-sin-parpadeo.spec.ts` › «CA-7 storage blocked or full» gl/es (sin correr) | Vitest verde (`setItem` lanza / acceso lanza); e2e gl/es verde (bloqueado y lleno, `pageerror` vacío); script propio con storage bloqueado: insignia 1, `pageerror` `[]`; captura `CA-7-gl-390-storage-bloqueado.png`. Sección en vivo posterior: cubierta por el mecanismo de CA-5 (regla CSS sobre `<html>`) + `apply` lee el snapshot | ✅ |
 | CA-8 | `e2e/ligas-en-vivo.spec.ts` (aserciones de `data-user-hidden` → `<html>`); `e2e/xornada-bloques.spec.ts` (CA-5 por el panel, ver salvedades) | e2e `ligas-preferencias`, `cabecera-movil`, `ligas-en-vivo`, `xornada-bloques` sin cambios de fondo (sin correr); sin avisos de hidratación: en `e2e/ligas-sin-parpadeo.spec.ts` CA-4 | `--workers=1` sobre `ligas-sin-parpadeo`, `ligas-en-vivo`, `ligas-preferencias`, `cabecera-movil`, `xornada-bloques` → «107 passed (4.5m)»; `ligas-preferencias` › CA-5 sin JS verde; diff de e2e ajenos leído: solo aserciones de `data-user-hidden` → `<html>` y el evento eliminado → panel | ✅ |
 | CA-9 | `package.json`/`package-lock.json` 0.17.2; sin i18n, deps ni migración | LF worktree @0ae06db: `npx biome check .` → «Checked 552 files… No fixes applied.»; `npx tsc --noEmit` → exit 0; `npx vitest run --maxWorkers=2` → «Test Files 206 passed (206) · Tests 5535 passed | 3 skipped»; árbol principal: `npm run build` → OK (1m10s); `git diff origin/main --stat -- src/sources src/decide src/ingest src/board supabase` → vacío; e2e sin correr | LF @4a842b9: biome «Checked 552 files… No fixes applied.», tsc sin salida, Vitest «206 passed · 5535 passed \| 3 skipped»; e2e completo 542 passed / 2 failed de entorno (ver veredicto); diff de fronteras vacío; sin hex ni `font:` añadidos; sin cambios en `src/i18n`, deps ni migraciones; versión 0.17.1 → 0.17.2 | ✅ |
-| CA-10 | — (campo, tras desplegar) | — pendiente de producción | Pendiente de campo: tras desplegar, Playwright contra `https://marcador.gal/` a 390 px con 3G lenta. No bloqueante (convención SPEC-107/110/113) | ⚠️ |
+| CA-10 | — (campo, tras desplegar) | — pendiente de producción | Campo 2026-12-14 20:49:54Z–20:50:39Z, `https://marcador.gal/` (0.17.2, script en `<head>`), 390 px, CDP Slow 3G, v2 = `["segunda-division"]`: `/` 828 fotogramas con la sección, 0 visibles; `/es` 820, 0 visibles; antes de hidratar `<html data-hidden-competitions="segunda-division">`, insignia 0; `pageerror` y avisos de hidratación vacíos. Repetido 20:48:52Z: 826/0 y 831/0. Detalle en «Campo CA-10» | ✅ |
 
 ## Veredicto del verificador
 <!-- GREEN/RED + fecha + resumen. Lo escribe SOLO sdd-verificador. -->
 **GREEN — 2026-12-14 (sdd-verificador, `4a842b9`).** CA-1…CA-9 ✅. CA-10 ⚠️ de campo, pendiente tras desplegar y no bloqueante (convención SPEC-107/110/113). Sin findings bloqueantes.
+
+**Campo — 2026-12-14 (sdd-verificador, producción 0.17.2).** CA-10 ✅: 0 fotogramas con la liga oculta visible en `/` y `/es` (ver «Campo CA-10»). CA-1…CA-10 ✅.
 
 ### Evidencia de gates (verificador)
 - Worktree LF `D:/src/tremen-dev/wt-116v` (`4a842b9`): `npx biome check .` → «Checked 552 files in 3s. No fixes applied.» (0); `npx tsc --noEmit` → sin salida; `npx vitest run --maxWorkers=2` → «Test Files 206 passed (206) · Tests 5535 passed | 3 skipped (5538)».
@@ -36,6 +38,15 @@ epica: EPIC-FIX
   - `--workers=1` `ligas-sin-parpadeo ligas-en-vivo ligas-preferencias cabecera-movil xornada-bloques` → «107 passed (4.5m)».
   - Suite completa `--workers=2` → «542 passed, 10 skipped, 2 failed (8.5m)». Los dos son de entorno: `analytics.spec.ts` CA-5 tiene `BASELINE = "http://localhost:3100"` fijo y ese puerto lo ocupa otro proyecto del host (`curl :3100/` → `{"message":"Route GET:/ not found"…}`); comparación a mano de `<script>` no async de `/` entre 3110 (development) y 3104 (production) → idénticas, 0 `_vercel/insights`. `primera-pintura.spec.ts` (`filasAlFcp`) falla bajo 2 workers y pasa solo: `--workers=1 e2e/primera-pintura.spec.ts` → «1 passed».
 - `git diff origin/main --stat -- src/sources src/decide src/ingest src/board supabase` → vacío; `git diff origin/main -- src | grep '^+' | grep -E '#[0-9a-fA-F]{3,8}\b|font:'` → 0; sin cambios en `src/i18n`; `package.json` solo `0.17.1` → `0.17.2`.
+
+### Campo CA-10 (verificador, 2026-12-14)
+**CA-10 ✅.** Producción tras el merge de #206 (`df04168`, 2026-12-14T20:44:51Z): `curl -s https://marcador.gal/` lleva `0.17.2` y `data-hidden-competitions` en `<head>`; la portada tiene 7 secciones (`liga-f`, `primera-division`, `primera-rfef-g1`, `segunda-division`, `segunda-federacion-fem-g1`, `segunda-rfef-g1`, `tercera-rfef-g1`); oculta `segunda-division`.
+- Script temporal fuera del repo (`ca10.cjs`, Playwright 1.63 del repo, Chromium local, sin Docker): contexto nuevo 390×844 móvil; CDP `Network.setCacheDisabled` + `Network.emulateNetworkConditions` {latency 2000, down/up 51200 B/s} (Slow 3G de DevTools); `addInitScript` siembra `marcadorgal:preferences:hidden-leagues:v2 = ["segunda-division"]` antes de navegar y muestrea por `requestAnimationFrame` `{present, checkVisibility()}` de `section[data-competition="segunda-division"]` (como CA-4); `goto` con `commit`; antes de hidratar (sección en DOM y hojas cargadas): estado + captura; hidratada = `filters-badge` con «1»; espera 2 s; fotogramas.
+- `node ca10.cjs segunda-division D:/src/tremen-dev/marcadorgal/_qa/SPEC-116` → exit 0, `start UTC 2026-12-14T20:49:54.200Z` … `end UTC 2026-12-14T20:50:39.673Z`:
+  - `/`: antes (4617 ms) `htmlAttr "segunda-division"`, `badge 0`, `hiddenVisible false`, `headHasScript true`, visibles las otras 6; hidratada a 16580 ms; `frames {"total":828,"present":828,"visible":0}`; después `v2 ["segunda-division"]`, `hiddenVisible false`; `pageerror []`, `hydrationWarnings []`.
+  - `/es`: antes (4787 ms) igual; hidratada a 16646 ms; `frames {"total":820,"present":820,"visible":0}`; después igual; `pageerror []`, `hydrationWarnings []`.
+- Primera pasada, sin capturas a página completa (`start UTC 2026-12-14T20:48:52.939Z`): `/` 826/826/0 (hidratada 16550 ms), `/es` 831/831/0 (16526 ms), exit 0.
+- Capturas a página completa: `CA-10-{gl,es}-390-3g-antes-de-hidratar.png`, `CA-10-{gl,es}-390-3g-hidratada.png`.
 
 ## Evidencia visual
 <!-- Tabla CA → captura en _qa/SPEC-116/. Informe HTML opcional: _qa/SPEC-116/informe.html -->
@@ -45,6 +56,7 @@ epica: EPIC-FIX
 | CA-3 | `CA-3-gl-390-ultima-liga.png` (v1 `["liga-f","foo"]`: Liga F encendida y deshabilitada, aviso «polo menos unha») |
 | CA-6 | `CA-6-gl-390-pestana-B.png` (pestaña B tras ocultar Segunda en A) |
 | CA-7 | `CA-7-gl-390-storage-bloqueado.png` (`SecurityError` al tocar `localStorage`: insignia 1, sin Segunda) |
+| CA-10 | `CA-10-{gl,es}-390-3g-antes-de-hidratar.png`, `CA-10-{gl,es}-390-3g-hidratada.png` (producción, Slow 3G, página completa, v2 = `["segunda-division"]`: sin Segunda antes ni después de hidratar) |
 
 ## Salvedades / follow-ups
 <!-- IDs F-SPEC-116-1, F-SPEC-116-2… con destino (spec futura o EPIC-MEJORA). -->
@@ -56,9 +68,12 @@ epica: EPIC-FIX
 - **F-SPEC-116-6 (verificador) F-SPEC-116-1 cerrado.** e2e corridos en el host (ver veredicto). Pendiente para el orquestador: anotar en el ledger de SPEC-096 el residual de su CA-6 hacia CA-5/CA-10 de esta spec (H-3); el verificador de SPEC-116 no toca ledgers ajenos.
 - **F-SPEC-116-7 (verificador, no bloqueante) Migración con cuota llena.** En `readStorage`, si `setItem` de la v2 lanza durante la migración, `writeStorage` lo traga y luego se borra la v1: la preferencia vale en memoria esa visita y se pierde en la siguiente. Ningún CA lo exige (CA-7 habla de cambios). Destino: EPIC-MEJORA (borrar v1 solo si la v2 quedó escrita).
 - **F-SPEC-116-8 (verificador, no bloqueante) `e2e/analytics.spec.ts` fija el puerto 3100** en `BASELINE` en vez de importarlo de `playwright.config.ts`: en un host con 3100 ocupado falla aunque la app esté bien. Deuda previa, no de esta spec. Destino: EPIC-MEJORA.
-- **CA-10 (campo).** Tras desplegar: Playwright contra `https://marcador.gal/` a 390 px, 3G lenta, una liga oculta, muestreo rAF de CA-4 → 0 fotogramas visibles; hora y salida aquí.
+- **CA-10 (campo).** Cerrado 2026-12-14 (verificador): ver «Campo CA-10».
+- **F-SPEC-116-6 cerrado 2026-12-14 (verificador).** Residual de CA-6 de SPEC-096 anotado en su ledger (H-3) hacia CA-5 (e2e `ligas-en-vivo` › SPEC-116 CA-5 gl/es verde) y CA-10 (campo, arriba).
+- **F-SPEC-116-9 (verificador, no bloqueante) `primera-pintura.spec.ts` rojo en el push a main.** Run `ci` 49388491028 (merge de #206): «1 failed · 10 skipped · 543 passed», `e2e/primera-pintura.spec.ts:68` `expect(p.filasAlFcp).toBe(true)` → `false`. El mismo test pasó en el CI del PR (run 49340410958, e2e pass) y en el host falló con 2 workers y pasó solo (F-SPEC-116-1/veredicto): inestable bajo carga, no atribuido a esta spec. Destino: orquestador (relanzar el job y, si repite, spec en EPIC-FIX sobre `filasAlFcp`).
 
 ## Cómo retomar (handoff)
 <!-- Estado real del trabajo para la siguiente sesión: qué está hecho, qué falta, dónde seguir. -->
 - Hecho: CA-1..CA-9 implementados con unit en verde; e2e escritos (`e2e/ligas-sin-parpadeo.spec.ts`, CA-5 en `e2e/ligas-en-vivo.spec.ts`). Versión 0.17.2.
 - Falta: correr `npx playwright test e2e/ligas-sin-parpadeo.spec.ts e2e/ligas-en-vivo.spec.ts e2e/ligas-preferencias.spec.ts e2e/cabecera-movil.spec.ts e2e/xornada-bloques.spec.ts` (F-SPEC-116-1) y la suite e2e entera; CA-10 tras desplegar.
+- 2026-12-14 (verificador): e2e corridos (veredicto) y CA-10 cerrado en producción. Nada pendiente de esta spec; queda F-SPEC-116-9 (CI de main) para el orquestador.

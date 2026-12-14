@@ -122,7 +122,7 @@ Actualizado: 2026-12-14
 | SPEC-078 — el-test-de-spec-069-no-depende-del-calendario-vivo | hecho | 2026-11-10 (sdd-verificador) |
 | SPEC-080 — test-db-path-delimiter-windows | hecho | 2026-11-10 (sdd-verificador) |
 | SPEC-092 — la-semana-siguiente-a-la-portada-es-alcanzable-cuando-la-portada-mezcla-semanas | hecho | 2026-11-17 (sdd-verificador) |
-| SPEC-096 — una-competicion-que-entra-con-una-actualizacion-en-vivo-respeta-las-ligas-elegidas | en-revision | 2026-11-29 (sdd-implementador) |
+| SPEC-096 — una-competicion-que-entra-con-una-actualizacion-en-vivo-respeta-las-ligas-elegidas | hecho | 2026-12-14 (sdd-verificador) |
 | SPEC-097 — un-partido-aplazado-no-retiene-a-una-competicion-femenina-en-una-xornada-pasada | en-revision | 2026-11-29 (sdd-implementador) |
 | SPEC-106 — tercera-con-fecha-y-hora-reales-antes-de-la-jornada-y-recuperacion-de-los-partidos-perdidos | hecho | 2026-11-30 (sdd-verificador) |
 | SPEC-107 — los-finales-de-tercera-llegan-el-mismo-dia-con-la-lectura-de-cierre-en-futgal | hecho | 2026-12-01 (sdd-verificador) |
@@ -215,7 +215,7 @@ Actualizado: 2026-12-14
 
 ## Resumen
 
-- hecho: 99
-- en-revision: 6
+- hecho: 100
+- en-revision: 5
 - borrador: 1
 - aprobada: 1
