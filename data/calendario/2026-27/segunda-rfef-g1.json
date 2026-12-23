@@ -968,7 +968,7 @@
     },
     {
       "round": 17,
-      "kickoff": "2027-01-10T16:00:00Z",
+      "kickoff": "2027-01-10T11:00:00Z",
       "home": "amorebieta",
       "away": "compostela"
     },
@@ -986,13 +986,13 @@
     },
     {
       "round": 17,
-      "kickoff": "2027-01-10T16:00:00Z",
+      "kickoff": "2027-01-10T11:00:00Z",
       "home": "eibar-b",
       "away": "gernika"
     },
     {
       "round": 17,
-      "kickoff": "2027-01-10T16:00:00Z",
+      "kickoff": "2027-01-09T17:00:00Z",
       "home": "gimnastica",
       "away": "basconia"
     },
@@ -1004,7 +1004,7 @@
     },
     {
       "round": 17,
-      "kickoff": "2027-01-10T16:00:00Z",
+      "kickoff": "2027-01-09T17:00:00Z",
       "home": "portugalete",
       "away": "oviedo-vetusta"
     },
@@ -1058,7 +1058,7 @@
     },
     {
       "round": 18,
-      "kickoff": "2027-01-17T16:00:00Z",
+      "kickoff": "2027-01-16T16:00:00Z",
       "home": "ourense-cf",
       "away": "astorga"
     },
